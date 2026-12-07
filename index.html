@@ -605,7 +605,9 @@ function applyContent(rows){const m={};for(const r of rows)m[r.id]=r.data;const 
   for(const L of d.lessons.slice(1))LESSONS.push({id:'l'+L.n,n:L.n,title:L.jp,fr:L.fr,items:L.items.map(i=>mk(i,'l'+L.n))});
   THEMES=d.themes.map((t,k)=>({id:t.id,n:k+1,title:t.jp,fr:t.fr,items:t.items.map(i=>mk(i,t.id))}));
   for(const g of [...LESSONS,...THEMES])for(const it of g.items)if(!ALLW[it.jp])ALLW[it.jp]=it}
-async function loadVocab(){VERR=false;try{const{data,error}=await sb.from('content').select('id,data');if(error||!data)throw 0;applyContent(data)}catch(e){VERR=true}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let VMSG='';
+async function loadVocab(){VERR=false;VMSG='';try{const{data,error}=await sb.from('content').select('id,data');if(error){VMSG=error.message||String(error.code||'erreur');throw 0}if(!data||!data.length){VMSG='aucune donnée reçue (table content vide ou non autorisée)';throw 0}VMSG='données incomplètes : '+data.map(r=>r.id).join(', ');applyContent(data);VMSG=''}catch(e){VERR=true}
   if(!$('v-lessons').hidden)renderLessons();if(!$('v-vocab').hidden)renderVocab()}
 function pick10(items){const un=shuffle(items.filter(i=>wr(i.jp)==null)),seen=items.filter(i=>wr(i.jp)!=null).sort((a,b)=>wr(a.jp)-wr(b.jp)||Math.random()-.5);
   let sel=un.slice(0,6);sel=sel.concat(seen.filter(i=>wr(i.jp)<1).slice(0,10-sel.length));if(sel.length<10)sel=sel.concat(shuffle(items.filter(i=>!sel.includes(i))).slice(0,10-sel.length));return shuffle(sel.slice(0,10))}
@@ -615,7 +617,7 @@ const LFIRST=new Date(2026,11,10);
 function lunlock(L){if(L.n<7)return null;const d=new Date(LFIRST);d.setDate(d.getDate()+7*(L.n-7));return Date.now()<d.getTime()?d:null}
 function renderLessons(){renderTop();$('ls-say').textContent='こんにちは、'+nm()+'！ Quelle leçon on révise aujourd’hui ?';let h='';
   for(const L of LESSONS){const u=lunlock(L);if(u){h+='<button class="lcard" disabled><span class="no">'+L.n+'</span><span style="flex:1"><b>Leçon '+L.n+' · '+L.title+'</b><span>Disponible le jeudi '+u.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</span></span></button>';continue}const g=gst(L.items);h+=card('data-l="'+L.id+'"',L.n,'Leçon '+L.n+' · '+L.title,L.fr+' · '+g.seen+'/'+g.tot+' mots vus'+(g.mast?' · '+g.mast+' maîtrisés':''),g)}
-  if(!VD)h+='<button class="lcard" disabled><span class="no">…</span><span style="flex:1"><b>'+(VERR?'Leçons indisponibles':'Chargement des leçons…')+'</b><span>'+(VERR?'Vérifie ta connexion, puis rouvre l’appli.':'Un instant.')+'</span></span></button>';
+  if(!VD)h+='<button class="lcard" disabled><span class="no">…</span><span style="flex:1"><b>'+(VERR?'Leçons indisponibles':'Chargement des leçons…')+'</b><span>'+(VERR?'Détail : '+esc(VMSG||'connexion impossible'):'Un instant.')+'</span></span></button>';
   $('llist').innerHTML=h}
 $('llist').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)startLesson(b.dataset.l)});
 function hardItems(){return Object.keys(S.wk).filter(j=>ALLW[j]&&wr(j)<.6).map(j=>ALLW[j])}
