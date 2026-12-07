@@ -430,7 +430,10 @@ let S=fresh();
 let UID=null;
 
 const SB_URL='https://iastkuehvkuhltnsllwq.supabase.co',SB_KEY='sb_publishable_8ZeRfBUq5LvJHgpqFMAPnQ_enBB3jey';
-let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){}
+let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:'tomoko-auth',lock:async(n,t,fn)=>await fn()}})}catch(e){}
+const RT='tomoko-rt';const keepRT=se=>{try{if(se&&se.refresh_token)localStorage.setItem(RT,se.refresh_token)}catch(e){}};
+if(sb&&sb.auth.onAuthStateChange)sb.auth.onAuthStateChange((ev,se)=>{if(se)keepRT(se)});
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 let busy=false,again=false,pT=null;
 async function push(){if(!sb||!UID)return;if(busy){again=true;return}busy=true;try{await sb.from('progress').upsert({user_id:UID,data:S,updated_at:new Date().toISOString()})}catch(e){}busy=false;if(again){again=false;push()}}
 function save(){S.updatedAt=Date.now();try{if(UID)localStorage.setItem(KEY+':'+UID,JSON.stringify(S))}catch(e){}clearTimeout(pT);pT=setTimeout(push,600)}
@@ -687,8 +690,8 @@ $('onb').addEventListener('submit',async e=>{e.preventDefault();const err=$('nm-
   try{if(AMODE==='up'){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{first_name:nmv,invite:code.toUpperCase()}}});
       if(error){err.textContent=/Database error/i.test(error.message)?'Code d’accès incorrect.':(ERRS[error.message]||error.message);return}
       if(!data.session){err.textContent='Compte créé ! Confirme ton email (regarde ta boîte de réception), puis connecte-toi.';setMode('in');return}
-      await onSignedIn(data.session.user)}
-    else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){err.textContent=ERRS[error.message]||error.message;return}await onSignedIn(data.user)}}
+      keepRT(data.session);await onSignedIn(data.session.user)}
+    else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){err.textContent=ERRS[error.message]||error.message;return}keepRT(data.session);await onSignedIn(data.user)}}
   finally{btn.disabled=false}});
 for(const id of ['nm','em','pw','code'])$(id).addEventListener('input',()=>$('nm-err').textContent='');
 async function onSignedIn(user){if(UID===user.id)return;UID=user.id;S=fresh();try{const raw=localStorage.getItem(KEY+':'+UID);if(raw)S=norm(JSON.parse(raw))}catch(e){}
@@ -696,9 +699,13 @@ async function onSignedIn(user){if(UID===user.id)return;UID=user.id;S=fresh();tr
   try{const{data}=await sb.from('progress').select('data,updated_at').eq('user_id',UID).maybeSingle();
     if(data&&data.data&&(data.data.updatedAt||0)>(S.updatedAt||0)){S=norm(data.data);if(md.first_name)S.name=md.first_name;try{localStorage.setItem(KEY+':'+UID,JSON.stringify(S))}catch(e){}}else if(S.updatedAt)push()}catch(e){}
   await loadVocab();renderTop()}
-$('logout').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}UID=null;S=fresh();VD=null;LESSONS.length=0;setMode('in');renderTop();show('home')});
+$('logout').addEventListener('click',async()=>{try{localStorage.removeItem(RT)}catch(e){}try{await within(sb.auth.signOut(),3000)}catch(e){}UID=null;S=fresh();VD=null;LESSONS.length=0;setMode('in');renderTop();show('home')});
 (async()=>{if(!sb){renderTop();show('home');$('nm-err').textContent='Connexion impossible pour l’instant. Vérifie ta connexion internet, puis rouvre l’appli.';return}
-  try{const{data}=await sb.auth.getSession();if(data&&data.session){await onSignedIn(data.session.user);return}}catch(e){}renderTop();show('home')})();
+  booting(true);
+  try{const r=await within(sb.auth.getSession(),4000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);booting(false);await onSignedIn(se.user);return}}catch(e){}
+  try{const rt=localStorage.getItem(RT);if(rt){const r=await within(sb.auth.refreshSession({refresh_token:rt}),6000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);booting(false);await onSignedIn(se.user);return}}}catch(e){}
+  booting(false);renderTop();show('home')})();
+function booting(on){$('aseg').hidden=on;$('onb').hidden=on;$('say').textContent=on?'Un instant, je te reconnecte…':'はじめまして\u00a0! Connecte-toi pour réviser avec moi.'}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
 </script>
