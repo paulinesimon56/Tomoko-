@@ -278,7 +278,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 .tabs button{border:0;background:transparent;min-height:48px;border-radius:12px;font-weight:500;color:var(--mut);font-size:15px;padding:0 2px}
 .tabs button[aria-current=page]{color:var(--ai);background:var(--ai2);font-weight:700}
 </style>
-<nav class="tabs" id="nav"><button data-v="lessons">Leçons</button><button data-v="vocab">Vocabulaire</button><button data-v="exam">Alphabet</button></nav>
+<nav class="tabs" id="nav"><button data-v="lessons"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/></svg><span>Leçons</span></button><button data-v="vocab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span>Vocabulaire</span></button><button data-v="exam"><span class="jp" style="font-size:20px;line-height:22px">あ</span><span>Alphabet</span></button></nav>
 
 <style>
 .wrap{padding-top:0}
@@ -429,6 +429,9 @@ h2{font-family:'Shippori Mincho',serif;font-weight:800;letter-spacing:0}
 .wc .jw{display:block}.wc .j{display:block;font-family:'Klee One',serif;font-size:22px;line-height:1.2;overflow-wrap:anywhere}.wc .rm{display:block;font-size:12px;color:var(--mut)}
 .wc .f{display:block;font-size:13px;line-height:1.3;margin-top:2px}
 .wl.wg .wempty{grid-column:1/-1}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;min-height:54px}
+.tabs button svg{display:block}
+#ans.lk{caret-color:transparent}
 </style>
 <script>
 {
@@ -522,6 +525,10 @@ const LANSVG='<svg class="lan" viewBox="0 0 390 70" preserveAspectRatio="xMidYMi
 
 function startRev(){M='rev';face('reflechit');const{rev,nw}=plan();ses={items:[...rev,...nw].map(o=>o.key),wrong:new Set(),clr:new Set(),asked:0,err:0};
   Q=shuffle(rev.map(o=>({k:o.key})));nw.forEach((o,i)=>{Q.splice(Math.min(Q.length,i*3),0,{k:o.key,intro:true},{k:o.key,first:true})});$('q-prev').textContent='';step()}
+let LOCKED=false;
+function lockIn(v){LOCKED=v;$('ans').classList.toggle('lk',v)}
+$('ans').addEventListener('beforeinput',e=>{if(LOCKED&&!/line|paragraph/i.test(e.inputType))e.preventDefault()});
+['qbtn','c-next'].forEach(i=>$(i).addEventListener('pointerdown',e=>e.preventDefault()));
 function step(){bar();if(M==='les'){if(!Q.length)return finishLesson();cur=Q.shift();return askL(cur.it,cur.t)}if(M==='exam'){if(ses.i>=ses.list.length)return finishExam();return ask(BY[ses.list[ses.i]],'k2r')}
   if(!Q.length)return finishRev();cur=Q.shift();if(cur.intro)return learn(BY[cur.k]);ask(BY[cur.k],cur.first||!TTS?'k2r':pick(['k2r','k2r','a2r']))}
 function learn(o){$('l-tag').textContent='Nouveau · '+scName(o);const k=$('l-k');k.textContent=o.ch;k.classList.toggle('two',o.ch.length>1);$('l-r').textContent=o.r;show('learn');speak(o.ch)}
@@ -532,7 +539,7 @@ let O=null,T='k2r';
 function ask(o,t){O=o;T=t;phase='ask';$('q-tag').textContent=scName(o)+(M==='exam'?' · examen':'');const big=$('q-big');
   if(t==='k2r'){$('q-p').textContent='Comment se lit ce caractère ?';big.innerHTML='<span class="k jp'+(o.ch.length>1?' two':'')+'"></span>';big.firstChild.textContent=o.ch}
   else{$('q-p').textContent='Écoute et écris ce que tu entends.';big.innerHTML='<button type="button" class="play" id="pl" aria-label="Réécouter"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>';$('pl').onclick=()=>{speak(o.ch);$('ans').focus()}}
-  big.className='sq';$('qf').hidden=false;$('opts').hidden=true;$('c-next').hidden=true;const inp=$('ans');inp.style.fontSize='';inp.value='';inp.readOnly=false;inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';$('corr').hidden=true;$('ans-err').textContent='';
+  big.className='sq';$('qf').hidden=false;$('opts').hidden=true;$('c-next').hidden=true;const inp=$('ans');inp.style.fontSize='';inp.value='';lockIn(false);inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';$('corr').hidden=true;$('ans-err').textContent='';
   if(!$('q-av').src.endsWith('bravo.webp'))face('reflechit');
   show('quiz');cardIn();try{inp.focus({preventScroll:true})}catch(e){}if(t==='a2r')speak(o.ch)}
 $('ans').addEventListener('input',()=>$('ans-err').textContent='');
@@ -542,8 +549,8 @@ $('qf').addEventListener('submit',e=>{e.preventDefault();if(phase==='wait')retur
   sfx(ok?'ok':'ko');combo(ok);if(ok)burst($('ans'));
   if(M==='rev'){ses.asked++;if(ok)ses.clr.add(o.key);else{ses.wrong.add(o.key);ses.err++;ses.clr.delete(o.key);Q.splice(Math.min(Q.length,2),0,{k:o.key})}}
   else{ses.res.push({k:o.key,v,ok});if(ok)ses.ok++}
-  if(ok){$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！','その調子！'])+' '+o.ch+' = '+o.r;face('bravo',1400);if(M==='exam')ses.i++;phase='wait';const ai=$('ans');ai.readOnly=true;ai.classList.add('okk');setTimeout(()=>{if(phase==='wait')step()},RM?0:700);return}
-  phase='review';face('oups');$('q-prev').textContent='';const inp=$('ans');inp.readOnly=true;inp.className='bad';
+  if(ok){$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！','その調子！'])+' '+o.ch+' = '+o.r;face('bravo',1400);if(M==='exam')ses.i++;phase='wait';const ai=$('ans');lockIn(true);ai.classList.add('okk');setTimeout(()=>{if(phase==='wait')step()},RM?0:700);return}
+  phase='review';face('oups');$('q-prev').textContent='';const inp=$('ans');lockIn(true);inp.className='bad';
   $('corr-t').innerHTML='';const p=$('corr-t');p.append(pick(['だいじょうぶ。','おしい！','がんばって！'])+' '+o.ch+' se lit ');const b=document.createElement('b');b.textContent=o.r;p.append(b,' (tu as écrit « '+v+' »).');
   $('corr').hidden=false;$('qbtn').textContent='Continuer';$('qbtn').className='bad';speak(o.ch)});
 function next(){if(M==='exam')ses.i++;$('q-prev').textContent='';step()}
@@ -687,7 +694,7 @@ function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').textConte
   else if(t==='ecoute'){big.className='sq';big.innerHTML='<button type="button" class="play" id="pl" aria-label="Réécouter"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>';$('pl').onclick=()=>speak(sp(it.jp));$('q-p').textContent='Écoute : qu’est-ce que ça veut dire ?'}
   else if(t==='inv'){big.className='frb';big.textContent='« '+it.fr+' »';$('q-p').textContent='Comment dit-on ça en japonais ?'}
   else{big.className='phrase jp';big.textContent=it.jp;const sm=document.createElement('small');sm.textContent=it.r;big.appendChild(sm);$('q-p').textContent=t==='lect'?'Lis et écris-le en romaji.':'Qu’est-ce que ça veut dire ?'}
-  if(typed){const inp=$('ans');inp.style.fontSize='18px';inp.value='';inp.readOnly=false;inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';show('quiz');cardIn();try{inp.focus({preventScroll:true})}catch(e){}return}
+  if(typed){const inp=$('ans');inp.style.fontSize='18px';inp.value='';lockIn(false);inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';show('quiz');cardIn();try{inp.focus({preventScroll:true})}catch(e){}return}
   const ok=x=>x!==it&&x.fr!==it.fr&&x.jp!==it.jp;let pool=shuffle(ses.L.items.filter(x=>ok(x)&&x.kind===it.kind));if(pool.length<3)pool=pool.concat(shuffle(Object.values(ALLW).filter(x=>ok(x)&&!pool.includes(x))));
   const ch=[];for(const x of pool){if(ch.length>=3)break;if(!ch.some(y=>y.fr===x.fr||y.jp===x.jp))ch.push(x)}LOP=shuffle([it,...ch]);const jpOpt=t==='sit'||t==='inv';
   const o=$('opts');o.innerHTML='';LOP.forEach((x,i)=>{const b=document.createElement('button');b.className='opt'+(jpOpt?' jp':'');b.dataset.i=i;if(jpOpt){b.textContent=x.jp;const sm=document.createElement('small');sm.textContent=x.r;b.appendChild(sm)}else b.textContent=x.fr;o.appendChild(b)});
@@ -698,7 +705,7 @@ function resultL(ok,given){const it=LI;ses.asked++;sfx(ok?'ok':'ko');combo(ok);i
   if(ok){ses.clr.add(it.id);$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！'])+' '+it.jp+' · '+it.r+' · '+it.fr;face('bravo',1400);speak(sp(it.jp));if(LT==='lect'){step();return}lT=setTimeout(step,900);return}
   ses.wrong.add(it.id);ses.err++;ses.clr.delete(it.id);Q.splice(Math.min(Q.length,3),0,{it,t:pickType(it)});phase='review';face('oups');$('q-prev').textContent='';
   const p=$('corr-t');p.innerHTML='';p.append(pick(['だいじょうぶ。','おしい！','がんばって！'])+' La réponse : ');const b=document.createElement('b');b.className='jp';b.textContent=it.jp;p.append(b,' · '+it.r+' · '+it.fr+(LT==='lect'?' (tu as écrit « '+given+' »)':''));
-  $('corr').hidden=false;if(LT==='lect'){const inp=$('ans');inp.readOnly=true;inp.className='bad';$('qbtn').textContent='Continuer';$('qbtn').className='bad'}else{$('c-next').hidden=false;try{$('c-next').focus({preventScroll:true})}catch(e){}}speak(sp(it.jp))}
+  $('corr').hidden=false;if(LT==='lect'){const inp=$('ans');lockIn(true);inp.className='bad';$('qbtn').textContent='Continuer';$('qbtn').className='bad'}else{$('c-next').hidden=false;try{$('c-next').focus({preventScroll:true})}catch(e){}}speak(sp(it.jp))}
 $('c-next').addEventListener('click',()=>{clearTimeout(lT);step()});
 function finishLesson(){const acc=ses.asked?Math.round((ses.asked-ses.err)/ses.asked*100):100,perfect=ses.err===0,L=ses.L;if(L.id!=='hard'){const prev=S.lessons[L.id];S.lessons[L.id]={best:Math.max(acc,prev?prev.best:0),last:today()}}bumpStreak();save();renderTop();
   stamp(perfect?'完璧':'合格',perfect?'fiere':'bravo');$('e-t').textContent=ses.label+' · '+(perfect?'sans faute du premier coup !':'sans faute après correction');
