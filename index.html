@@ -222,7 +222,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
     <div class="pres" id="epres"></div>
     <p class="enote" id="e-note" hidden></p>
     <p class="err" id="e-err" role="alert"></p>
-    <button class="cta" id="e-go">Commencer l'examen</button>
+    <button class="cta" id="e-go">Commencer le test</button>
   </div>
 </section>
 
@@ -555,7 +555,7 @@ $('l-say').addEventListener('click',()=>speak(BY[cur.k].ch));
 $('l-ok').addEventListener('click',step);
 
 let O=null,T='k2r';
-function ask(o,t){O=o;T=t;phase='ask';$('q-tag').textContent=scName(o)+(M==='exam'?' · examen':'');const big=$('q-big');
+function ask(o,t){O=o;T=t;phase='ask';$('q-tag').hidden=true;const big=$('q-big');
   if(t==='k2r'){$('q-p').textContent='Comment se lit ce caractère ?';big.innerHTML='<span class="k jp'+(o.ch.length>1?' two':'')+'"></span>';big.firstChild.textContent=o.ch}
   else{$('q-p').textContent='Écoute et écris ce que tu entends.';big.innerHTML='<button type="button" class="play" id="pl" aria-label="Réécouter"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>';$('pl').onclick=()=>{speak(o.ch);$('ans').focus()}}
   big.className='sq';$('qf').hidden=false;$('opts').hidden=true;$('c-next').hidden=true;const inp=$('ans');inp.style.fontSize='';inp.value='';lockIn(false);inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';$('corr').hidden=true;$('ans-err').textContent='';
@@ -594,7 +594,7 @@ const K2H=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const sig=k=>{const v=[],r=rate(k),s2=st(k);if(r!=null)v.push(r);if(s2)v.push(s2.b>=4?1:s2.b>=2?.65:.3);return v};
 function rowRate(keys){const v=keys.flatMap(sig);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function eTotal(){const sc=eScs()[0];const errs=S.lastErr.filter(k=>BY[k]&&(BY[k].sc===sc||BY[k].sc==='j'));const rest=ePool().filter(o=>!errs.includes(o.key));return{errs,rest,total:errs.length+Math.min(rest.length,Math.max(0,S.exam.n-errs.length))}}
-function eBtn(){const t=eTotal().total;$('e-go').textContent=t?'Commencer l’examen · '+t+' question'+(t>1?'s':''):'Coche au moins une ligne'}
+function eBtn(){const t=eTotal().total;$('e-go').textContent=t?'Commencer le test':'Coche une ligne'}
 const cellH=(o,keys)=>'<button class="ec '+rcls(rowRate(keys))+'" data-k="'+o.key+'" aria-label="Écouter '+o.r+'"><b>'+o.ch+'</b><span>'+o.r+'</span></button>';
 function renderExam(){renderTop();for(const b of $('eseg').children)b.setAttribute('aria-pressed',b.dataset.s===eScs()[0]);const scs=eScs();let h='';
   for(let g=0;g<3;g++){const rs=ROWS.filter(r=>r[1]===g);const all=rs.every(r=>S.exam.rows.includes(r[0]));
@@ -717,7 +717,7 @@ $('s-back').addEventListener('click',()=>{if(CUR.back==='vocab'){renderVocab();s
 function startLesson(id){const L=LESSONS.find(l=>l.id===id);if(!L||lunlock(L))return;openSet(L,'lessons','Leçon '+L.n,'Leçon '+L.n+' · '+L.title)}
 function startSet(G,back,label){M='les';$('combo').hidden=true;BACK=back;face('reflechit');const its=pick10(G.items);ses={L:G,label,items:its.map(i=>i.id),clr:new Set(),wrong:new Set(),first:new Set(),asked:0,err:0};Q=its.map(it=>({it,t:pickType(it)}));$('q-prev').textContent='';step()}
 let LOP=[];
-function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').textContent=ses.label+(it.kind==='exp'?' · expression':'');const big=$('q-big');
+function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').hidden=false;$('q-tag').textContent=ses.label+(it.kind==='exp'?' · expression':'');const big=$('q-big');
   $('corr').hidden=true;$('c-next').hidden=true;$('ans-err').textContent='';if(!$('q-av').src.endsWith('bravo.webp'))face('reflechit');
   const typed=t==='lect';$('qf').hidden=!typed;$('opts').hidden=typed;
   if(t==='sit'){big.className='sit';big.textContent=pick(it.sit);$('q-p').textContent='Que dis-tu ?'}
