@@ -215,6 +215,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
   <div class="stage"><img class="tomo" src="avatar/courage.webp" alt=""><div class="bubble"><p>Touche un kana pour l’entendre, coche des lignes pour un examen&nbsp;!</p><small>Correction après chaque réponse</small></div></div>
   <div class="desk">
     <div class="seg" id="eseg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div>
+    <div class="lvl" id="lvl"></div>
     <div class="legend lg"><span><i></i>Pas encore vu</span><span><i class="r0"></i>Souvent raté</span><span><i class="r1"></i>Moyen</span><span><i class="r2"></i>Maîtrisé</span></div>
     <div id="erows"></div>
   </div>
@@ -443,6 +444,10 @@ h2{font-family:'Shippori Mincho',serif;font-weight:800;letter-spacing:0}
 .pl{position:absolute;width:104px;font-size:13px;line-height:1.25;color:var(--ink)}
 .pl.l{text-align:right}.pl b{display:block;font-weight:700;font-size:14px}.pl span{display:block;color:var(--mut);font-size:12px}.pl em{display:block;font-style:normal;font-size:12px;color:var(--mut)}.pl.cu em{color:var(--shu);font-weight:700}
 .pl.lk{opacity:.6}.pl.lk em{color:var(--mut);font-weight:400}
+.lvl{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;margin:0 0 12px}
+.lv-k{font-size:22px;color:var(--shu);min-width:72px;text-align:center;line-height:1.1}
+.lv-t{flex:1;min-width:0}.lv-t b{display:block;font-size:15px}.lv-t span{font-size:12px;color:var(--mut)}
+.lv-t .pb{margin:5px 0 4px}
 </style>
 <script>
 {
@@ -596,7 +601,11 @@ function rowRate(keys){const v=keys.flatMap(sig);return v.length?v.reduce((a,b)=
 function eTotal(){const sc=eScs()[0];const errs=S.lastErr.filter(k=>BY[k]&&(BY[k].sc===sc||BY[k].sc==='j'));const rest=ePool().filter(o=>!errs.includes(o.key));return{errs,rest,total:errs.length+Math.min(rest.length,Math.max(0,S.exam.n-errs.length))}}
 function eBtn(){const t=eTotal().total;$('e-go').textContent=t?'Commencer le test':'Coche une ligne'}
 const cellH=(o,keys)=>'<button class="ec '+rcls(rowRate(keys))+'" data-k="'+o.key+'" aria-label="Écouter '+o.r+'"><b>'+o.ch+'</b><span>'+o.r+'</span></button>';
-function renderExam(){renderTop();for(const b of $('eseg').children)b.setAttribute('aria-pressed',b.dataset.s===eScs()[0]);const scs=eScs();let h='';
+const LVLS=[['はじめて','Débutante',0],['みならい','Apprentie',.15],['せいと','Élève',.4],['たつじん','Experte',.7],['せんせい','Maîtresse',1]];
+function renderLevel(){const sc=eScs()[0],its=IT.filter(o=>o.sc===sc),tot=its.length,ok=its.filter(o=>rowRate([o.key])>=.8).length,f=tot?ok/tot:0;let n=0;LVLS.forEach((l,i)=>{if(f>=l[2]&&(i<4||ok>=tot))n=i});
+  const L=LVLS[n],nx=LVLS[n+1],need=nx?Math.max(1,Math.ceil(nx[2]*tot)-ok):0;
+  $('lvl').innerHTML='<div class="lv-k jp">'+L[0]+'</div><div class="lv-t"><b>Niveau '+(n+1)+' · '+L[1]+'</b><div class="pb"><i style="width:'+Math.round(f*100)+'%"></i></div><span>'+ok+'/'+tot+' maîtrisés'+(nx?' · encore '+need+' pour '+nx[1]:' · tous maîtrisés !')+'</span></div>'}
+function renderExam(){renderTop();renderLevel();for(const b of $('eseg').children)b.setAttribute('aria-pressed',b.dataset.s===eScs()[0]);const scs=eScs();let h='';
   for(let g=0;g<3;g++){const rs=ROWS.filter(r=>r[1]===g);const all=rs.every(r=>S.exam.rows.includes(r[0]));
     h+='<div class="ghd"><h3 style="margin:0">'+GN[g]+'</h3><button data-all="'+g+'">'+(all?'Tout décocher':'Tout cocher')+'</button></div>';
     for(const r of rs){const on=S.exam.rows.includes(r[0]);const base=IT.filter(o=>o.sc===scs[0]&&o.row===r[0]);
