@@ -613,8 +613,8 @@ const rcls=v=>v==null?'':v<.5?'r0':v<.8?'r1':'r2';
 const K2H=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const sig=k=>{const v=[],r=rate(k),s2=st(k);if(r!=null)v.push(r);if(s2)v.push(s2.b>=4?1:s2.b>=2?.65:.3);return v};
 function rowRate(keys){const v=keys.flatMap(sig);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
-function eTotal(){const sc=eScs()[0];const errs=S.lastErr.filter(k=>BY[k]&&(BY[k].sc===sc||BY[k].sc==='j'));const rest=ePool().filter(o=>!errs.includes(o.key));return{errs,rest,total:errs.length+Math.min(rest.length,Math.max(0,S.exam.n-errs.length))}}
-function eBtn(){const t=eTotal().total;$('e-go').textContent=t?'Commencer le test':'Coche une ligne'}
+function eTotal(){const sc=eScs()[0];const pool=ePool();const errs=S.lastErr.filter(k=>pool.some(o=>o.key===k));const rest=pool.filter(o=>!errs.includes(o.key));return{errs,rest,total:pool.length}}
+function eBtn(){const t=eTotal().total;$('e-go').textContent=t?'Commencer · '+t+' questions':'Coche une ligne'}
 const cellH=(o,keys)=>'<button class="ec '+rcls(rowRate(keys))+'" data-k="'+o.key+'" aria-label="Écouter '+o.r+'"><b>'+o.ch+'</b><span>'+o.r+'</span></button>';
 const LVLS=[['はじめて','Débutante',0],['みならい','Apprentie',.15],['せいと','Élève',.4],['たつじん','Experte',.7],['せんせい','Maîtresse',1]];
 function renderLevel(){const sc=eScs()[0],its=IT.filter(o=>o.sc===sc),tot=its.length,ok=its.filter(o=>rowRate([o.key])>=.8).length,f=tot?ok/tot:0;let n=0;LVLS.forEach((l,i)=>{if(f>=l[2]&&(i<4||ok>=tot))n=i});
@@ -629,7 +629,7 @@ function renderExam(){renderTop();renderLevel();for(const b of $('eseg').childre
   h+='<div class="ghd"><h3 style="margin:0">Kanji vus en cours</h3><span style="font-size:13px;color:var(--mut)">facultatif</span></div>';
   for(const l of [...new Set(KJ.map(o=>o.l))]){const on=S.exam.kj.includes(l);h+='<div class="erow'+(on?' on':'')+'"><button class="ck" data-kj="'+l+'" aria-pressed="'+on+'" aria-label="Kanji de la leçon '+l+'">'+(on?'✓':'')+'</button><span class="ecs">'+KJ.filter(o=>o.l===l).map(o=>cellH(o,[o.key])).join('')+'</span></div>'}
   $('erows').innerHTML=h;const max=ePool().length;
-  $('epres').innerHTML='<span>Questions :</span>'+[10,20,30].filter(x=>x<max).map(x=>'<button data-n="'+x+'" aria-pressed="'+(S.exam.n===x)+'">'+x+'</button>').join('')+(max?'<button data-n="999" aria-pressed="'+(S.exam.n>=max)+'">Tout ('+max+')</button>':'');
+  $('epres').hidden=true;
   $('e-note').hidden=true;
   eBtn();$('e-err').textContent=''}
 $('eseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.exam.sc=b.dataset.s;save();renderExam()});
@@ -640,7 +640,7 @@ $('erows').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(
   else if(c){const id=c.dataset.r;S.exam.rows=R.includes(id)?R.filter(x=>x!==id):[...R,id]}else return;save();renderExam()});
 $('epres').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.exam.n=+b.dataset.n;save();renderExam()});
 function startExam(keys){M='exam';$('combo').hidden=true;face('reflechit');ses={list:keys,i:0,ok:0,res:[]};$('q-prev').textContent='';step()}
-$('e-go').addEventListener('click',()=>{const{errs,rest}=eTotal();if(!errs.length&&!rest.length){$('e-err').textContent='Choisis au moins une ligne ou un groupe de kanji.';return}const n=Math.max(0,S.exam.n-errs.length);startExam(shuffle(errs.concat(shuffle(rest.map(o=>o.key)).slice(0,n))))});
+$('e-go').addEventListener('click',()=>{const{errs,rest}=eTotal();if(!errs.length&&!rest.length){$('e-err').textContent='Choisis au moins une ligne ou un groupe de kanji.';return}startExam(shuffle(errs.concat(rest.map(o=>o.key))))});
 function finishExam(){const n=ses.list.length,ok=ses.ok,pct=n?ok/n:0,note=Math.round(pct*40)/2,now=Date.now();
   const bad=ses.res.filter(r=>!r.ok);for(const r of ses.res)S.ex[r.k]=(S.ex[r.k]||[]).concat(r.ok?1:0).slice(-5);
   const added=[];for(const sc of ['h','k'])for(const rw of ROWS){if(S.unlocked[sc].includes(rw[0]))continue;const its=IT.filter(o=>o.sc===sc&&o.row===rw[0]);if(its.every(o=>{const r=rate(o.key);return r!=null&&r>=.8})){S.unlocked[sc].push(rw[0]);for(const o of its)if(!st(o.key))S.items[o.key]={b:2,d:now,w:0,s:1};added.push((sc==='k'?H2K(rw[2]):rw[2]).replace(/ /g,''))}}
