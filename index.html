@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="apple-mobile-web-app-title" content="Tomoko">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
 /* VOICE: calm, quiet, focused; a teacher and a sheet of paper
    IDEA: sumi ink on warm washi; a brush enso is drawn around each right answer, a vermilion seal ends each session
@@ -67,6 +67,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 .field input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--ai)}
 </style>
+<div id="doors" aria-hidden="true"><div class="dr dl"></div><div class="dr drr"></div></div>
 <section id="v-home" class="view">
   <div class="stage"><img class="tomo" src="avatar/chibi/neutre.webp" alt="Tomoko-sensei"><div class="bubble"><p id="say">はじめまして&nbsp;! Connecte-toi pour réviser avec moi.</p><small>Tomoko-sensei</small></div></div>
   <div class="desk">
@@ -148,7 +149,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 </style>
 <section id="v-learn" class="view" hidden>
   <div class="qtop"><button class="x" data-quit aria-label="Arrêter">×</button><div class="bar"><i data-bar></i></div></div>
-  <div class="stage qs"><span class="av"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""></span><div class="bubble"><span class="tag" id="l-tag">Nouveau</span><p class="prompt">Un nouveau caractère. Retiens-le bien&nbsp;!</p></div></div>
+  <div class="peek qs"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><span class="tag" id="l-tag">Nouveau</span><p class="prompt">Un nouveau caractère. Retiens-le bien&nbsp;!</p></div></div>
   <div class="desk">
     <div class="sq"><span class="k jp" id="l-k"></span></div>
     <p class="lr" id="l-r"></p>
@@ -159,7 +160,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 
 <section id="v-quiz" class="view" hidden>
   <div class="qtop"><button class="x" data-quit aria-label="Arrêter">×</button><div class="bar"><i data-bar></i></div><span class="combo" id="combo" hidden></span><span class="cnt" id="cnt"></span></div>
-  <div class="stage qs"><span class="av"><img class="tomo" id="q-av" src="avatar/chibi/reflechit.webp" alt=""></span><div class="bubble"><span class="tag" id="q-tag">Hiragana</span><p class="prompt" id="q-p"></p><p class="prev" id="q-prev"></p></div></div>
+  <div class="peek qs"><img class="tomo" id="q-av" src="avatar/chibi/reflechit.webp" alt=""><div class="bubble"><span class="tag" id="q-tag">Hiragana</span><p class="prompt" id="q-p"></p><p class="prev" id="q-prev"></p></div></div>
   <div class="desk">
     <div id="q-big"></div>
     <form class="ans" id="qf" novalidate><input id="ans" aria-label="Ta réponse en romaji" placeholder="romaji" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button id="qbtn">Valider</button></form>
@@ -482,6 +483,41 @@ h2{font-family:'Shippori Mincho',serif;font-weight:800;letter-spacing:0}
 .more summary::-webkit-details-marker{display:none}
 .more:not(:has(> :not([hidden]):not(summary))){display:none}
 </style>
+<style id="shoji">
+:root{--bg:#2B1E15;--card:#EADFC8;--ink:#E8DCC4;--mut:#B3A184;--ai:#E8DCC4;--ai2:#3A2A1E;--on:#2B1E15;--shu:#B4452D;--shu2:#F0D6CB;--line:#5A3F2B;--ok:#5E7F45;--ok2:#DCE5CE;--mid:#9A6A2A;--mid2:#EBDDB6;--night:#2B1E15;--wood:#5A3F2B;--wood2:#7A5A3F}
+html body *{font-family:'Zen Kaku Gothic New',system-ui,sans-serif!important}
+body{background:var(--bg);color:var(--ink)}
+.desk,.ebar,.dlg{--ink:#3A2A1E;--mut:#7C6850;--ai:#3A2A1E;--ai2:#DCCDB0;--on:#EADFC8;--line:#CDBB9A;--bg:#E2D4B8;color:var(--ink)}
+.desk{background:#EADFC8;border:6px solid var(--wood);border-radius:8px;box-shadow:none}
+.ebar{background:#EADFC8;border:5px solid var(--wood);border-radius:12px;box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+.cta{background:#3A2A1E;color:#EADFC8}
+.desk .opt,.desk .ec,.desk .wc,.desk .cell{background:#E2D4B8;border:2px solid #A98F6B;color:#3A2A1E}
+.desk .opt.ok{background:var(--ok);border-color:var(--ok);color:#EADFC8}.desk .opt.ko{background:var(--shu);border-color:var(--shu);color:#EADFC8}
+.top{background:transparent}.brand{color:#E8DCC4!important}
+.snd{background:transparent;border:2px solid var(--wood);color:#E8DCC4}
+.peek .pk,.peek .bubble p{color:#E8DCC4}
+.peek .pk{color:#B3A184}
+.peek.qs{height:98px}.peek.qs .tomo{margin-top:10px!important}
+.peek .bubble{flex:1;align-self:center;margin:0 0 6px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.peek .bubble::before{display:none}
+.peek .bubble p{font-size:18px;font-weight:700;line-height:1.3;margin:0}
+.peek .tag{display:block;color:#E8967C;font-size:11px;letter-spacing:.14em;border:0;padding:0;margin:0 0 2px;font-weight:700}
+.peek .prev{color:#A5C487!important;font-size:14px!important;font-weight:700;min-height:18px;margin:2px 0 0}
+.qtop{color:#E8DCC4}.qtop .x{color:#E8DCC4}.bar{background:#4A3426}.bar i{background:#E8967C}.cnt{color:#B3A184}
+.sback,.ghd button{color:#B4452D}
+.desk .sback{color:#B4452D}
+.hanko{background:#B4452D;border:0;color:#EADFC8;border-radius:8px}
+.tomo{filter:none}
+.tabs{background:#1F150E;border-top:4px solid var(--wood);box-shadow:none}
+.tabs button{color:#A8957A;font-weight:700}
+.tabs button[aria-current=page]{background:#EADFC8;color:#3A2A1E}
+#doors{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+#doors .dr{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .8s cubic-bezier(.65,0,.25,1);transform:translateX(0)}
+#doors .dl{left:0;transform:translateX(-102%)}#doors .drr{right:0;transform:translateX(102%)}
+#doors.shut .dl,#doors.shut .drr{transform:translateX(0)}
+#doors svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){#doors{display:none}}
+</style>
 <script>
 {
 const ROWS=[['a',0,'あ い う え お','a i u e o'],['ka',0,'か き く け こ','ka ki ku ke ko'],['sa',0,'さ し す せ そ','sa shi su se so'],['ta',0,'た ち つ て と','ta chi tsu te to'],['na',0,'な に ぬ ね の','na ni nu ne no'],['ha',0,'は ひ ふ へ ほ','ha hi fu he ho'],['ma',0,'ま み む め も','ma mi mu me mo'],['ya',0,'や ゆ よ','ya yu yo'],['ra',0,'ら り る れ ろ','ra ri ru re ro'],['wa',0,'わ を ん','wa wo n'],
@@ -553,8 +589,8 @@ function plan(){const pool=scripts().flatMap(unl),now=Date.now();const seen=pool
 function streakN(){return S.streak.last===today()||S.streak.last===yday()?S.streak.n:0}
 const nm=()=>S.name?S.name+'さん':'';
 
-function show(v){for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
-  const tab=v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0)}
+function show(v){const pv=document.querySelector('.view:not([hidden])');for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
+  const tab=v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0);if(pv&&pv.id!=='v-'+v)doors()}
 function renderTop(){const n=streakN();$('streak').innerHTML=n?'Série : <b>'+n+'</b> j':'';renderSnd()}
 $('snd').addEventListener('click',()=>{S.sound=S.sound===false;save();renderSnd();if(S.sound)sfx('ok')});
 function renderHome(){renderTop()}
@@ -572,6 +608,12 @@ document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.cla
 ['neutre','cligne','bravo','oups','fiere','reflechit'].forEach(n=>{const i=new Image();i.src='avatar/chibi/'+n+'.webp'});
 (function blink(){setTimeout(()=>{document.querySelectorAll('.tomo').forEach(im=>{if(im.offsetParent&&im.src.endsWith('chibi/neutre.webp')){im.src='avatar/chibi/cligne.webp';setTimeout(()=>{if(im.src.endsWith('chibi/cligne.webp'))im.src=A.neutre},140)}});blink()},2800+Math.random()*2600)})();
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.tomo');if(!im)return;const prev=im.src.endsWith('chibi/cligne.webp')?A.neutre:im.getAttribute('src');const k=Math.random()<.5?'bravo':'fiere';im.src=A[k];react(im,k);clearTimeout(im._t);im._t=setTimeout(()=>{im.src=prev},1100)});
+
+function doorSvg(side){const w=140,h=500,sx=[w/3,2*w/3],sy=[100,190,280],W='#5A3F2B';const L=(a,b,c,d,k)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+W+'" stroke-width="'+k+'" vector-effect="non-scaling-stroke"/>';
+return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><rect width="'+w+'" height="'+h+'" fill="#EADFC8"/>'+sx.map(x=>L(x,0,x,390,3)).join('')+sy.map(y=>L(0,y,w,y,3)).join('')+L(0,390,w,390,4)+'<rect y="390" width="'+w+'" height="110" fill="'+W+'"/><rect x="1.5" y="1.5" width="'+(w-3)+'" height="'+(h-3)+'" fill="none" stroke="'+W+'" stroke-width="10" vector-effect="non-scaling-stroke"/><circle cx="'+(side==='l'?w-16:16)+'" cy="250" r="7" fill="#2B1E15" stroke="'+W+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+function doors(){const d=$('doors');if(RM||!d)return;d.style.transition='none';d.classList.add('shut');void d.offsetWidth;d.style.transition='';d.classList.remove('shut');
+  if(S.sound!==false){try{const c=ac();if(c){const t=c.currentTime+.01;pluck(293.66,t,.3,1.2);pluck(392,t+.1,.25,1.2);pluck(587.33,t+.22,.2,1.3)}}catch(e){}}}
+(function(){const d=$('doors');if(d){d.children[0].innerHTML=doorSvg('l');d.children[1].innerHTML=doorSvg('r')}})();
 function burst(el){ensoDraw();return;if(RM||!el||!el.animate)return;const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
   for(let i=0;i<18;i++){const d=document.createElement('span');d.className='pt'+(i%3===0?' g':'');document.body.appendChild(d);const a=Math.random()*Math.PI*2,dist=50+Math.random()*100,rot=Math.random()*540;
     d.animate([{transform:'translate('+cx+'px,'+cy+'px) rotate(0) scale(1)',opacity:1},{transform:'translate('+(cx+Math.cos(a)*dist)+'px,'+(cy+Math.sin(a)*dist*.7+60)+'px) rotate('+rot+'deg) scale(.5)',opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>d.remove()}}
