@@ -83,7 +83,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 </section>
 
 <section id="v-vocab" class="view" hidden>
-  <div class="stage"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><p>Choisis un thème&nbsp;: je te pose 10 mots à chaque fois&nbsp;!</p><small>Les mots que tu rates reviennent plus souvent</small></div></div>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">Choisis un thème : 10 mots à chaque fois.</p></div>
   <div class="desk" id="vlist"></div>
 </section>
 
@@ -100,13 +100,13 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 .wempty{color:var(--mut);margin:12px 0 0}
 </style>
 <section id="v-set" class="view" hidden>
-  <div class="stage"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><p>Jette un œil aux mots avant de commencer. Touche un mot pour l’entendre&nbsp;!</p><small>Tomoko-sensei</small></div></div>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">Touche un mot pour l’entendre.</p></div>
   <div class="desk">
     <button class="sback" id="s-back">‹ Retour</button>
     <h2 id="s-title"></h2>
     <p class="ssub" id="s-sub"></p>
     <button class="cta" id="s-go">Commencer · 10 mots</button>
-    <div class="seg sf" id="s-f"><button data-f="all">Tous</button><button data-f="weak">À revoir</button><button data-f="new">Pas encore vus</button></div>
+    <div class="seg sf" id="s-f"><button data-f="all">Tous</button><button data-f="weak">À revoir</button><button data-f="new">Nouveaux</button></div>
     <ul class="wl" id="s-list"></ul>
   </div>
 </section>
@@ -148,7 +148,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 </style>
 <section id="v-learn" class="view" hidden>
   <div class="qtop"><button class="x" data-quit aria-label="Arrêter">×</button><div class="bar"><i data-bar></i></div></div>
-  <div class="stage qs"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><span class="tag" id="l-tag">Nouveau</span><p class="prompt">Un nouveau caractère. Retiens-le bien&nbsp;!</p></div></div>
+  <div class="stage qs"><span class="av"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""></span><div class="bubble"><span class="tag" id="l-tag">Nouveau</span><p class="prompt">Un nouveau caractère. Retiens-le bien&nbsp;!</p></div></div>
   <div class="desk">
     <div class="sq"><span class="k jp" id="l-k"></span></div>
     <p class="lr" id="l-r"></p>
@@ -159,7 +159,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 
 <section id="v-quiz" class="view" hidden>
   <div class="qtop"><button class="x" data-quit aria-label="Arrêter">×</button><div class="bar"><i data-bar></i></div><span class="combo" id="combo" hidden></span><span class="cnt" id="cnt"></span></div>
-  <div class="stage qs"><img class="tomo" id="q-av" src="avatar/chibi/reflechit.webp" alt=""><div class="bubble"><span class="tag" id="q-tag">Hiragana</span><p class="prompt" id="q-p"></p><p class="prev" id="q-prev"></p></div></div>
+  <div class="stage qs"><span class="av"><img class="tomo" id="q-av" src="avatar/chibi/reflechit.webp" alt=""></span><div class="bubble"><span class="tag" id="q-tag">Hiragana</span><p class="prompt" id="q-p"></p><p class="prev" id="q-prev"></p></div></div>
   <div class="desk">
     <div id="q-big"></div>
     <form class="ans" id="qf" novalidate><input id="ans" aria-label="Ta réponse en romaji" placeholder="romaji" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button id="qbtn">Valider</button></form>
@@ -205,13 +205,13 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 .lcard:disabled{cursor:default;opacity:.6}.lcard:disabled .no{background:var(--line);color:var(--mut)}
 </style>
 <section id="v-lessons" class="view" hidden>
-  <div class="stage"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><p id="ls-say">Quelle leçon de Marugoto on révise aujourd'hui&nbsp;?</p><small>Expressions et vocabulaire</small></div></div>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk" id="ls-say">Quelle leçon on révise ?</p></div>
   <div class="desk" id="llist"></div>
   <p style="text-align:center;margin:18px 0 0"><button class="ghost" id="logout" style="min-height:44px">Se déconnecter</button></p>
 </section>
 
 <section id="v-exam" class="view" hidden>
-  <div class="stage"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><div class="bubble"><p>Touche un kana pour l’entendre, coche des lignes pour un examen&nbsp;!</p><small>Correction après chaque réponse</small></div></div>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">Touche un kana pour l’entendre.</p></div>
   <div class="desk">
     <div class="seg" id="eseg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div>
     <div class="lvl" id="lvl"></div>
@@ -248,9 +248,11 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
     <h2 id="e-t"></h2>
     <p id="e-s"></p>
     <div id="e-u"></div>
+    <details class="more"><summary>Voir le détail</summary>
     <div id="e-g" hidden></div>
     <div id="e-cw" hidden><h3 style="margin:16px 0 4px;text-align:left">Mes dernières notes</h3><div class="fig" id="e-c"></div><p id="e-cn" style="font-size:13px"></p></div>
     <ul class="errs" id="e-l" hidden></ul>
+    </details>
     <p id="e-say" style="color:var(--ink)"></p>
     <div class="btns"><button class="cta" id="e-again" hidden>Refaire mes erreurs</button><button class="ghost" id="e-ok">Retour</button></div>
   </div>
@@ -459,6 +461,27 @@ h2{font-family:'Shippori Mincho',serif;font-weight:800;letter-spacing:0}
 <style>
 .play.imgq{width:100%;height:100%;border-radius:6px;background:transparent;color:inherit;box-shadow:none;font-size:min(22vw,88px);line-height:1;border:0}
 </style>
+<style>
+.peek{display:flex;align-items:flex-start;gap:12px;height:88px;overflow:hidden;margin:0 8px -2px;position:relative;z-index:0}
+.peek .tomo{flex:none;height:150px!important;width:auto;margin:8px 0 0!important}
+.peek .pk{flex:1;align-self:center;margin:0 0 8px;font-size:14px;color:var(--mut);line-height:1.3}
+.peek+.desk{margin-top:0}
+.av{flex:none;display:block;width:68px;height:68px;border-radius:50%;overflow:hidden;background:#FBF8F2;border:1.5px solid var(--line)}
+.av .tomo{display:block;width:80px;height:auto!important;margin:2px 0 0 -6px!important}
+.stage.qs{align-items:center;padding:8px 0}
+.stage.qs .bubble,.stage.qs:not(.endst) .bubble{margin:0!important;align-self:center}
+.sq.imgc{border:1.5px solid var(--line);border-radius:26px;background:#FBF8F2}
+.sq.imgc::before,.sq.imgc::after{display:none}
+.ghd .gt{display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);font-size:17px;font-weight:800}
+.ghd .gt em{font-style:normal;font-size:12px;font-weight:500;color:var(--mut)}
+.ghd .gt .chev{width:16px;color:var(--shu)}
+.ck{width:44px;height:44px}
+.opt,.cta,.wc,.ec,.ck,.play,.seg button,.ghd button{transition:transform .12s ease}
+.opt:active:not(:disabled),.cta:active,.wc:active,.ec:active,.ck:active,.play:active,.seg button:active{transform:scale(.97)}
+.more summary{cursor:pointer;font-weight:700;color:var(--shu);padding:10px 0;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more:not(:has(> :not([hidden]):not(summary))){display:none}
+</style>
 <script>
 {
 const ROWS=[['a',0,'あ い う え お','a i u e o'],['ka',0,'か き く け こ','ka ki ku ke ko'],['sa',0,'さ し す せ そ','sa shi su se so'],['ta',0,'た ち つ て と','ta chi tsu te to'],['na',0,'な に ぬ ね の','na ni nu ne no'],['ha',0,'は ひ ふ へ ほ','ha hi fu he ho'],['ma',0,'ま み む め も','ma mi mu me mo'],['ya',0,'や ゆ よ','ya yu yo'],['ra',0,'ら り る れ ろ','ra ri ru re ro'],['wa',0,'わ を ん','wa wo n'],
@@ -553,7 +576,7 @@ function burst(el){ensoDraw();return;if(RM||!el||!el.animate)return;const r=el.g
   for(let i=0;i<18;i++){const d=document.createElement('span');d.className='pt'+(i%3===0?' g':'');document.body.appendChild(d);const a=Math.random()*Math.PI*2,dist=50+Math.random()*100,rot=Math.random()*540;
     d.animate([{transform:'translate('+cx+'px,'+cy+'px) rotate(0) scale(1)',opacity:1},{transform:'translate('+(cx+Math.cos(a)*dist)+'px,'+(cy+Math.sin(a)*dist*.7+60)+'px) rotate('+rot+'deg) scale(.5)',opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>d.remove()}}
 function combo(ok){if(!ses)return;ses.combo=ok?(ses.combo||0)+1:0;const c=$('combo');if(ses.combo>=2){c.hidden=false;c.innerHTML='<svg width="13" height="14" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-6 4-8 0 3 1 4 2 4 0-4 0-7 1-10z" fill="#FFD166"/></svg>';c.append(ses.combo+' d’affilée');anim(c,'pop')}else c.hidden=true}
-function ensoDraw(){if(RM)return;const b=$('q-big');if(!b)return;const old=b.querySelector('.enso');if(old)old.remove();b.insertAdjacentHTML('beforeend','<svg class="enso" viewBox="0 0 220 200" preserveAspectRatio="none" aria-hidden="true"><path d="M150 22 C70 0 14 60 26 118 C38 176 120 196 172 160 C214 130 214 70 178 42"/></svg>')}
+function ensoDraw(){return;if(RM)return;const b=$('q-big');if(!b)return;const old=b.querySelector('.enso');if(old)old.remove();b.insertAdjacentHTML('beforeend','<svg class="enso" viewBox="0 0 220 200" preserveAspectRatio="none" aria-hidden="true"><path d="M150 22 C70 0 14 60 26 118 C38 176 120 196 172 160 C214 130 214 70 178 42"/></svg>')}
 function cardIn(){anim($('q-big').closest('.desk'),'cardin')}
 function fireworks(){return;const st=document.querySelector('#v-end .stage');if(!st||!st.clientWidth)return;let c=st.querySelector('canvas.fw');if(!c){c=document.createElement('canvas');c.className='fw';st.prepend(c)}
   const k=window.devicePixelRatio||1,W=c.width=st.clientWidth*k,H=c.height=st.clientHeight*k,x=c.getContext('2d');let P=[];const t0=performance.now();let last=-1e4;
@@ -620,10 +643,11 @@ const LVLS=[['はじめて','Débutante',0],['みならい','Apprentie',.15],['�
 function renderLevel(){const sc=eScs()[0],its=IT.filter(o=>o.sc===sc),tot=its.length,ok=its.filter(o=>rowRate([o.key])>=.8).length,f=tot?ok/tot:0;let n=0;LVLS.forEach((l,i)=>{if(f>=l[2]&&(i<4||ok>=tot))n=i});
   const L=LVLS[n],nx=LVLS[n+1],need=nx?Math.max(1,Math.ceil(nx[2]*tot)-ok):0;
   $('lvl').innerHTML='<div class="lv-k jp">'+L[0]+'</div><div class="lv-t"><b>Niveau '+(n+1)+' · '+L[1]+'</b><div class="pb"><i style="width:'+Math.round(f*100)+'%"></i></div><span>'+ok+'/'+tot+' maîtrisés'+(nx?' · encore '+need+' pour '+nx[1]:' · tous maîtrisés !')+'</span></div>'}
+const GO=new Set([0]);
 function renderExam(){renderTop();renderLevel();for(const b of $('eseg').children)b.setAttribute('aria-pressed',b.dataset.s===eScs()[0]);const scs=eScs();let h='';
-  for(let g=0;g<3;g++){const rs=ROWS.filter(r=>r[1]===g);const all=rs.every(r=>S.exam.rows.includes(r[0]));
-    h+='<div class="ghd"><h3 style="margin:0">'+GN[g]+'</h3><button data-all="'+g+'">'+(all?'Tout décocher':'Tout cocher')+'</button></div>';
-    for(const r of rs){const on=S.exam.rows.includes(r[0]);const base=IT.filter(o=>o.sc===scs[0]&&o.row===r[0]);
+  for(let g=0;g<3;g++){const rs=ROWS.filter(r=>r[1]===g);const all=rs.every(r=>S.exam.rows.includes(r[0]));const op=GO.has(g),cnt=rs.filter(r=>S.exam.rows.includes(r[0])).length;
+    h+='<div class="ghd"><button class="gt" data-g="'+g+'" aria-expanded="'+op+'"><span class="chev">'+(op?'▾':'▸')+'</span>'+GN[g]+'<em>'+cnt+'/'+rs.length+'</em></button><button data-all="'+g+'">'+(all?'Tout décocher':'Tout cocher')+'</button></div>';
+    for(const r of (op?rs:[])){const on=S.exam.rows.includes(r[0]);const base=IT.filter(o=>o.sc===scs[0]&&o.row===r[0]);
       const cells=base.map(o=>{const hk=K2H(o.ch);return cellH(o,scs.map(sc=>sc+':'+(sc==='k'?H2K(hk):hk)))}).join('');
       h+='<div class="erow'+(on?' on':'')+'"><button class="ck" data-r="'+r[0]+'" aria-pressed="'+on+'" aria-label="Ligne '+r[0]+' pour l’examen">'+(on?'✓':'')+'</button><span class="ecs'+(g===2?' c3':'')+'">'+cells+'</span></div>'}}
   h+='<div class="ghd"><h3 style="margin:0">Kanji vus en cours</h3><span style="font-size:13px;color:var(--mut)">facultatif</span></div>';
@@ -633,7 +657,7 @@ function renderExam(){renderTop();renderLevel();for(const b of $('eseg').childre
   $('e-note').hidden=true;
   eBtn();$('e-err').textContent=''}
 $('eseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.exam.sc=b.dataset.s;save();renderExam()});
-$('erows').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){speak(BY[k.dataset.k].ch);return}
+$('erows').addEventListener('click',e=>{const gt=e.target.closest('[data-g]');if(gt){const g=+gt.dataset.g;GO.has(g)?GO.delete(g):GO.add(g);renderExam();return}const k=e.target.closest('[data-k]');if(k){speak(BY[k.dataset.k].ch);return}
   const a=e.target.closest('[data-all]'),c=e.target.closest('[data-r]'),kj=e.target.closest('[data-kj]');const R=S.exam.rows;
   if(kj){const l=+kj.dataset.kj;S.exam.kj=S.exam.kj.includes(l)?S.exam.kj.filter(x=>x!==l):[...S.exam.kj,l]}
   else if(a){const rs=ROWS.filter(r=>r[1]===+a.dataset.all).map(r=>r[0]);const all=rs.every(x=>R.includes(x));S.exam.rows=all?R.filter(x=>!rs.includes(x)):[...new Set([...R,...rs])]}
@@ -745,7 +769,7 @@ function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').hidden=fa
   $('corr').hidden=true;$('c-next').hidden=true;$('ans-err').textContent='';if(!$('q-av').src.endsWith('bravo.webp'))face('reflechit');
   const typed=t==='lect';$('qf').hidden=!typed;$('opts').hidden=typed;
   if(t==='sit'){big.className='sit';big.textContent=pick(it.sit);$('q-p').textContent='Que dis-tu ?'}
-  else if(t==='img'){big.className='sq';big.innerHTML='<button type="button" class="play imgq" id="pl" aria-label="Écouter"></button>';const pe=$('pl');pe.textContent=wemo(it);pe.onclick=()=>speak(sp(it.jp));$('q-p').textContent='Comment dit-on ça en japonais ? (touche l’image pour écouter)'}
+  else if(t==='img'){big.className='sq imgc';big.innerHTML='<button type="button" class="play imgq" id="pl" aria-label="Écouter"></button>';const pe=$('pl');pe.textContent=wemo(it);pe.onclick=()=>speak(sp(it.jp));$('q-p').textContent='Comment dit-on ça en japonais ? (touche l’image pour écouter)'}
   else if(t==='inv'){big.className='frb';big.textContent='« '+it.fr+' »';$('q-p').textContent='Comment dit-on ça en japonais ?'}
   else{big.className='phrase jp';big.textContent=it.jp;const sm=document.createElement('small');sm.textContent=it.r;big.appendChild(sm);$('q-p').textContent=t==='lect'?'Lis et écris-le en romaji.':'Qu’est-ce que ça veut dire ?'}
   if(typed){const inp=$('ans');inp.style.fontSize='18px';inp.value='';lockIn(false);inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';show('quiz');cardIn();try{inp.focus({preventScroll:true})}catch(e){}return}
@@ -755,8 +779,9 @@ function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').hidden=fa
   show('quiz');cardIn()}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||phase!=='ask'||M!=='les')return;phase='done';const ch=LOP[+b.dataset.i],ok=ch===LI;
   for(const x of $('opts').children){x.disabled=true;if(LOP[+x.dataset.i]===LI)x.classList.add('ok')}if(!ok)b.classList.add('ko');resultL(ok,(LT==='sit'||LT==='inv'||LT==='img')?ch.jp:ch.fr)});
-function resultL(ok,given){const it=LI;ses.asked++;sfx(ok?'ok':'ko');combo(ok);if(ok)burst($('opts').hidden?$('ans'):$('opts').querySelector('.ok'));if(!ses.first.has(it.id)){ses.first.add(it.id);S.wk[it.jp]=(S.wk[it.jp]||[]).concat(ok?1:0).slice(-5)}
-  if(ok){ses.clr.add(it.id);$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！'])+' '+it.jp+' · '+it.r+' · '+it.fr;face('bravo',1400);speak(sp(it.jp));if(LT==='lect'){step();return}lT=setTimeout(step,900);return}
+const hap=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+function resultL(ok,given){const it=LI;hap(ok?15:[30,40,30]);ses.asked++;sfx(ok?'ok':'ko');combo(ok);if(ok)burst($('opts').hidden?$('ans'):$('opts').querySelector('.ok'));if(!ses.first.has(it.id)){ses.first.add(it.id);S.wk[it.jp]=(S.wk[it.jp]||[]).concat(ok?1:0).slice(-5)}
+  if(ok){ses.clr.add(it.id);$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！']);face('bravo',1400);speak(sp(it.jp));if(LT==='lect'){step();return}lT=setTimeout(step,900);return}
   ses.wrong.add(it.id);ses.err++;ses.clr.delete(it.id);Q.splice(Math.min(Q.length,3),0,{it,t:pickType(it)});phase='review';face('oups');$('q-prev').textContent='';
   const p=$('corr-t');p.innerHTML='';p.append(pick(['だいじょうぶ。','おしい！','がんばって！'])+' La réponse : ');const b=document.createElement('b');b.className='jp';b.textContent=it.jp;p.append(b,' · '+it.r+' · '+it.fr+(LT==='lect'?' (tu as écrit « '+given+' »)':''));
   $('corr').hidden=false;if(LT==='lect'){const inp=$('ans');lockIn(true);inp.className='bad';$('qbtn').textContent='Continuer';$('qbtn').className='bad'}else{$('c-next').hidden=false;try{$('c-next').focus({preventScroll:true})}catch(e){}}speak(sp(it.jp))}
