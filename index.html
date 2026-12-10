@@ -107,7 +107,6 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
     <p class="ssub" id="s-sub"></p>
     <button class="cta" id="s-go">Commencer · 10 mots</button>
     <div class="seg sf" id="s-f"><button data-f="all">Tous</button><button data-f="weak">À revoir</button><button data-f="new">Pas encore vus</button></div>
-    <div class="legend lg" style="margin-top:2px"><span><i></i>Pas encore vu</span><span><i class="r0"></i>Souvent raté</span><span><i class="r1"></i>Moyen</span><span><i class="r2"></i>Maîtrisé</span></div>
     <ul class="wl" id="s-list"></ul>
   </div>
 </section>
@@ -216,7 +215,6 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
   <div class="desk">
     <div class="seg" id="eseg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div>
     <div class="lvl" id="lvl"></div>
-    <div class="legend lg"><span><i></i>Pas encore vu</span><span><i class="r0"></i>Souvent raté</span><span><i class="r1"></i>Moyen</span><span><i class="r2"></i>Maîtrisé</span></div>
     <div id="erows"></div>
   </div>
   <div class="ebar">
@@ -458,6 +456,9 @@ h2{font-family:'Shippori Mincho',serif;font-weight:800;letter-spacing:0}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-2deg)}40%{transform:translateX(5px) rotate(1.5deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @media (prefers-reduced-motion:reduce){.tomo,.tomo.hop,.tomo.shake{animation:none}}
 </style>
+<style>
+.play.imgq{width:100%;height:100%;border-radius:6px;background:transparent;color:inherit;box-shadow:none;font-size:min(22vw,88px);line-height:1;border:0}
+</style>
 <script>
 {
 const ROWS=[['a',0,'あ い う え お','a i u e o'],['ka',0,'か き く け こ','ka ki ku ke ko'],['sa',0,'さ し す せ そ','sa shi su se so'],['ta',0,'た ち つ て と','ta chi tsu te to'],['na',0,'な に ぬ ね の','na ni nu ne no'],['ha',0,'は ひ ふ へ ほ','ha hi fu he ho'],['ma',0,'ま み む め も','ma mi mu me mo'],['ya',0,'や ゆ よ','ya yu yo'],['ra',0,'ら り る れ ろ','ra ri ru re ro'],['wa',0,'わ を ん','wa wo n'],
@@ -669,7 +670,7 @@ const canon=v=>v.toLowerCase().normalize('NFKC').replace(/[^a-z]/g,'').replace(/
 const loose=v=>canon(v).replace(/([aeiou])\1+/g,'$1');
 function lectOK(it,v){return[it.r,...(it.alt||[])].some(a=>canon(a)===canon(v)||loose(a)===loose(v))}
 let LI=null,LT='',lT=null;
-function pickType(it){const t=['sens','inv','inv'];if(TTS)t.push('ecoute');if(it.sit)t.push('sit','sit');return pick(t)}
+function pickType(it){const t=['sens','inv','inv'];if(wemo(it))t.push('img','img');if(it.sit)t.push('sit','sit');return pick(t)}
 let VD=null,VERR=false,THEMES=[],ALLW={},BACK='lessons';
 const sp=j=>j.split('／')[0].replace(/[〜～（）()、]/g,' ').replace(/\s+/g,' ').trim();
 const mk=(it,src)=>({id:src+':'+it.jp,jp:it.jp,r:it.r,fr:it.fr,kind:'mot'});
@@ -744,16 +745,16 @@ function askL(it,t){LI=it;LT=t;phase='ask';clearTimeout(lT);$('q-tag').hidden=fa
   $('corr').hidden=true;$('c-next').hidden=true;$('ans-err').textContent='';if(!$('q-av').src.endsWith('bravo.webp'))face('reflechit');
   const typed=t==='lect';$('qf').hidden=!typed;$('opts').hidden=typed;
   if(t==='sit'){big.className='sit';big.textContent=pick(it.sit);$('q-p').textContent='Que dis-tu ?'}
-  else if(t==='ecoute'){big.className='sq';big.innerHTML='<button type="button" class="play" id="pl" aria-label="Réécouter"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>';$('pl').onclick=()=>speak(sp(it.jp));$('q-p').textContent='Écoute : qu’est-ce que ça veut dire ?'}
+  else if(t==='img'){big.className='sq';big.innerHTML='<button type="button" class="play imgq" id="pl" aria-label="Écouter"></button>';const pe=$('pl');pe.textContent=wemo(it);pe.onclick=()=>speak(sp(it.jp));$('q-p').textContent='Comment dit-on ça en japonais ? (touche l’image pour écouter)'}
   else if(t==='inv'){big.className='frb';big.textContent='« '+it.fr+' »';$('q-p').textContent='Comment dit-on ça en japonais ?'}
   else{big.className='phrase jp';big.textContent=it.jp;const sm=document.createElement('small');sm.textContent=it.r;big.appendChild(sm);$('q-p').textContent=t==='lect'?'Lis et écris-le en romaji.':'Qu’est-ce que ça veut dire ?'}
   if(typed){const inp=$('ans');inp.style.fontSize='18px';inp.value='';lockIn(false);inp.className='';$('qbtn').textContent='Valider';$('qbtn').className='';show('quiz');cardIn();try{inp.focus({preventScroll:true})}catch(e){}return}
   const ok=x=>x!==it&&x.fr!==it.fr&&x.jp!==it.jp;let pool=shuffle(ses.L.items.filter(x=>ok(x)&&x.kind===it.kind));if(pool.length<3)pool=pool.concat(shuffle(Object.values(ALLW).filter(x=>ok(x)&&!pool.includes(x))));
-  const ch=[];for(const x of pool){if(ch.length>=3)break;if(!ch.some(y=>y.fr===x.fr||y.jp===x.jp))ch.push(x)}LOP=shuffle([it,...ch]);const jpOpt=t==='sit'||t==='inv';
+  const ch=[];for(const x of pool){if(ch.length>=3)break;if(!ch.some(y=>y.fr===x.fr||y.jp===x.jp))ch.push(x)}LOP=shuffle([it,...ch]);const jpOpt=t==='sit'||t==='inv'||t==='img';
   const o=$('opts');o.innerHTML='';LOP.forEach((x,i)=>{const b=document.createElement('button');b.className='opt'+(jpOpt?' jp':'');b.dataset.i=i;if(jpOpt){b.textContent=x.jp;const sm=document.createElement('small');sm.textContent=x.r;b.appendChild(sm)}else b.textContent=x.fr;o.appendChild(b)});
-  show('quiz');cardIn();if(t==='ecoute')speak(sp(it.jp))}
+  show('quiz');cardIn()}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||phase!=='ask'||M!=='les')return;phase='done';const ch=LOP[+b.dataset.i],ok=ch===LI;
-  for(const x of $('opts').children){x.disabled=true;if(LOP[+x.dataset.i]===LI)x.classList.add('ok')}if(!ok)b.classList.add('ko');resultL(ok,(LT==='sit'||LT==='inv')?ch.jp:ch.fr)});
+  for(const x of $('opts').children){x.disabled=true;if(LOP[+x.dataset.i]===LI)x.classList.add('ok')}if(!ok)b.classList.add('ko');resultL(ok,(LT==='sit'||LT==='inv'||LT==='img')?ch.jp:ch.fr)});
 function resultL(ok,given){const it=LI;ses.asked++;sfx(ok?'ok':'ko');combo(ok);if(ok)burst($('opts').hidden?$('ans'):$('opts').querySelector('.ok'));if(!ses.first.has(it.id)){ses.first.add(it.id);S.wk[it.jp]=(S.wk[it.jp]||[]).concat(ok?1:0).slice(-5)}
   if(ok){ses.clr.add(it.id);$('q-prev').textContent='✓ '+pick(['いいね！','せいかい！','すごい！'])+' '+it.jp+' · '+it.r+' · '+it.fr;face('bravo',1400);speak(sp(it.jp));if(LT==='lect'){step();return}lT=setTimeout(step,900);return}
   ses.wrong.add(it.id);ses.err++;ses.clr.delete(it.id);Q.splice(Math.min(Q.length,3),0,{it,t:pickType(it)});phase='review';face('oups');$('q-prev').textContent='';
