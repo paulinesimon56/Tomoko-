@@ -515,6 +515,7 @@ body{background:var(--bg);color:var(--ink)}
 #doors .dr{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .8s cubic-bezier(.65,0,.25,1);transform:translateX(0)}
 #doors .dl{left:0;transform:translateX(-102%)}#doors .drr{right:0;transform:translateX(102%)}
 #doors.shut .dl,#doors.shut .drr{transform:translateX(0)}
+#doors .dr{backdrop-filter:blur(7px) brightness(1.08);-webkit-backdrop-filter:blur(7px) brightness(1.08)}
 #doors svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){#doors{display:none}}
 </style>
@@ -584,6 +585,7 @@ let UID=null;
 const SB_URL='https://iastkuehvkuhltnsllwq.supabase.co',SB_KEY='sb_publishable_8ZeRfBUq5LvJHgpqFMAPnQ_enBB3jey';
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:'tomoko-auth',lock:async(n,t,fn)=>await fn()}})}catch(e){}
 const RT='tomoko-rt';const keepRT=se=>{try{if(se&&se.refresh_token)localStorage.setItem(RT,se.refresh_token)}catch(e){}};
+try{sb&&sb.auth.onAuthStateChange((ev,se)=>{if(se)keepRT(se)})}catch(e){}
 if(sb&&sb.auth.onAuthStateChange)sb.auth.onAuthStateChange((ev,se)=>{if(se)keepRT(se)});
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 let busy=false,again=false,pT=null;
@@ -654,7 +656,7 @@ document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.cla
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.tomo');if(!im)return;const prev=im.src.endsWith('chibi/cligne.webp')?A.neutre:im.getAttribute('src');const k=Math.random()<.5?'bravo':'fiere';im.src=A[k];react(im,k);clearTimeout(im._t);im._t=setTimeout(()=>{im.src=prev},1100)});
 
 function doorSvg(side){const w=140,h=500,sx=[w/3,2*w/3],sy=[100,190,280],W='#5A3F2B';const L=(a,b,c,d,k)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+W+'" stroke-width="'+k+'" vector-effect="non-scaling-stroke"/>';
-return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><rect width="'+w+'" height="'+h+'" fill="#EADFC8"/>'+sx.map(x=>L(x,0,x,390,3)).join('')+sy.map(y=>L(0,y,w,y,3)).join('')+L(0,390,w,390,4)+'<rect y="390" width="'+w+'" height="110" fill="'+W+'"/><rect x="1.5" y="1.5" width="'+(w-3)+'" height="'+(h-3)+'" fill="none" stroke="'+W+'" stroke-width="10" vector-effect="non-scaling-stroke"/><circle cx="'+(side==='l'?w-16:16)+'" cy="250" r="7" fill="#2B1E15" stroke="'+W+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><rect width="'+w+'" height="'+h+'" fill="#F3EAD3" fill-opacity=".62"/>'+sx.map(x=>L(x,0,x,390,3)).join('')+sy.map(y=>L(0,y,w,y,3)).join('')+L(0,390,w,390,4)+'<rect y="390" width="'+w+'" height="110" fill="'+W+'"/><rect x="1.5" y="1.5" width="'+(w-3)+'" height="'+(h-3)+'" fill="none" stroke="'+W+'" stroke-width="10" vector-effect="non-scaling-stroke"/><circle cx="'+(side==='l'?w-16:16)+'" cy="250" r="7" fill="#2B1E15" stroke="'+W+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
 function doors(){const d=$('doors');if(RM||!d)return;d.classList.add('snap','shut');void d.offsetWidth;requestAnimationFrame(()=>{d.classList.remove('snap');void d.offsetWidth;requestAnimationFrame(()=>d.classList.remove('shut'))});
   if(S.sound!==false){try{const c=ac();if(c){const t=c.currentTime+.01;pluck(293.66,t,.3,1.2);pluck(392,t+.1,.25,1.2);pluck(587.33,t+.22,.2,1.3)}}catch(e){}}}
 (function(){const d=$('doors');if(d){d.children[0].innerHTML=doorSvg('l');d.children[1].innerHTML=doorSvg('r')}})();
@@ -902,11 +904,23 @@ async function onSignedIn(user){if(UID===user.id)return;UID=user.id;S=fresh();tr
     if(data&&data.data&&(data.data.updatedAt||0)>(S.updatedAt||0)){S=norm(data.data);if(md.first_name)S.name=md.first_name;try{localStorage.setItem(KEY+':'+UID,JSON.stringify(S))}catch(e){}}else if(S.updatedAt)push()}catch(e){}
   await loadVocab();renderTop()}
 $('logout').addEventListener('click',async()=>{try{localStorage.removeItem(RT)}catch(e){}try{await within(sb.auth.signOut(),3000)}catch(e){}UID=null;S=fresh();VD=null;LESSONS.length=0;setMode('in');renderTop();show('home')});
+async function restore(){
+  for(let i=0;i<3;i++){
+    try{const r=await within(sb.auth.getSession(),9000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);return se}}catch(e){}
+    try{const rt=localStorage.getItem(RT);if(rt){const r=await within(sb.auth.refreshSession({refresh_token:rt}),9000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);return se}
+      const er=r&&r.error;if(er&&er.status>=400&&er.status<500&&er.status!==429)return 'dead'}else return 'dead'}catch(e){}
+    await new Promise(z=>setTimeout(z,1500*(i+1)))}
+  return null}
+let RB=false;
+async function boot(){if(RB||UID)return;RB=true;booting(true);
+  const se=await restore();RB=false;
+  if(se&&se!=='dead'){booting(false);await onSignedIn(se.user);return}
+  booting(false);renderTop();show('home');
+  if(!se){$('nm-err').textContent='Pas de connexion pour l’instant. Je réessaie dès que le réseau revient.'}}
 (async()=>{if(!sb){renderTop();show('home');$('nm-err').textContent='Connexion impossible pour l’instant. Vérifie ta connexion internet, puis rouvre l’appli.';return}
-  booting(true);
-  try{const r=await within(sb.auth.getSession(),4000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);booting(false);await onSignedIn(se.user);return}}catch(e){}
-  try{const rt=localStorage.getItem(RT);if(rt){const r=await within(sb.auth.refreshSession({refresh_token:rt}),6000);const se=r&&r.data&&r.data.session;if(se){keepRT(se);booting(false);await onSignedIn(se.user);return}}}catch(e){}
-  booting(false);renderTop();show('home')})();
+  await boot()})();
+window.addEventListener('online',()=>{if(!UID&&sb&&localStorage.getItem(RT))boot()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!UID&&sb&&localStorage.getItem(RT))boot()});
 function booting(on){$('aseg').hidden=on;$('onb').hidden=on;$('say').textContent=on?'Un instant, je te reconnecte…':'はじめまして\u00a0! Connecte-toi pour réviser avec moi.'}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
