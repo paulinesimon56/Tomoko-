@@ -84,9 +84,60 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 </section>
 
 <section id="v-vocab" class="view" hidden>
-  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">Choisis un thème : 10 mots à chaque fois.</p></div>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">Ton carnet de tampons. Choisis une page pour jouer au karuta.</p></div>
   <div class="desk" id="vlist"></div>
 </section>
+
+<section id="v-page" class="view" hidden>
+  <div class="peek"><img class="tomo" src="avatar/chibi/neutre.webp" alt=""><p class="pk">3 bonnes réponses d’affilée au karuta = un tampon. Touche un mot pour l’entendre.</p></div>
+  <div class="desk">
+    <button class="sback" id="p-back">‹ Carnet</button>
+    <h2 id="p-title"></h2>
+    <p class="ssub" id="p-sub"></p>
+    <button class="cta" id="p-go">🎴 Jouer au karuta</button>
+    <div class="sgrid" id="p-grid"></div>
+    <button class="sback" id="p-list" style="margin-top:14px">Réviser avec la liste des mots ›</button>
+  </div>
+</section>
+
+<section id="v-kar" class="view" hidden>
+  <div class="qtop"><button class="x" id="k-x" aria-label="Quitter">×</button><div class="bar"><i id="k-bar"></i></div><span class="cnt" id="k-cnt"></span></div>
+  <div class="peek"><img class="tomo" id="k-av" src="avatar/chibi/neutre.webp" alt=""><p class="pk" id="k-pk">Écoute et touche la bonne carte.</p></div>
+  <div class="desk">
+    <div id="k-play"><button class="kear" id="k-ear" type="button">🔊 Réécouter</button><div class="tatami" id="k-grid"></div><p class="khint">Pas de son ? Vérifie le mode silencieux de l’iPhone.</p></div>
+    <div id="k-end" hidden><h2 id="k-et"></h2><p class="ssub" id="k-es"></p><div id="k-won"></div><button class="cta" id="k-again">Rejouer</button><button class="sback" id="k-back" style="margin-top:8px">‹ Retour au carnet</button></div>
+  </div>
+</section>
+
+<style>
+.kmix{margin-bottom:6px}
+.ktot{margin:4px 0 12px;color:var(--mut);font-size:14px;text-align:center}
+.tcard .tn{font-size:13px;color:var(--mut)}
+.sbar{display:flex;gap:3px;width:100%;margin-top:2px}.sbar i{flex:1;height:6px;border-radius:999px;background:#CDBB9A}.sbar i.on{background:#B4452D}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:16px}
+.sc{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;padding:0;color:var(--ink);min-width:0}
+.sc .sm{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;border:2px dashed #A98F6B;background:transparent}
+.sc .sm.tx{font-size:15px;font-weight:700}
+.sc:not(.on) .sm>span{opacity:.35;filter:grayscale(1)}
+.sc.on .sm{border:3px double #B4452D;background:#F0D6CB;transform:rotate(-8deg);box-shadow:0 0 0 2px #EADFC8 inset}
+.sc .sj{font-size:13px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.sc .pd{display:flex;gap:3px;height:6px}.sc .pd i{width:6px;height:6px;border-radius:50%;background:#CDBB9A}.sc .pd i.on{background:#B4452D}
+.kear{display:block;width:100%;min-height:48px;border:2px solid #A98F6B;background:#E2D4B8;color:#3A2A1E;border-radius:999px;font-weight:700;font-size:16px;margin-bottom:12px}
+.tatami{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:12px;background:repeating-linear-gradient(90deg,#C9B77F 0 3px,#D6C58F 3px 9px);border:4px solid #5E7F45}
+.kc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;border:2px solid #A98F6B;background:#FBF6EC;color:#3A2A1E;border-radius:14px;padding:8px 6px}
+.kc .ke{font-size:36px;line-height:1}
+.kc .kj{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-align:center}
+.kc.noe .kj{font-size:22px}
+.kc .kr{font-size:12px;opacity:.75}
+.kc.ok{border-color:var(--ok);background:#DCE5CE}.kc.ko{border-color:#B4452D;background:#F0D6CB}
+.kc:disabled{opacity:1}
+.kc .seal{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:3px double #B4452D;color:#B4452D;display:grid;place-items:center;font-size:13px;font-weight:700;transform:rotate(-12deg);background:#FBF6EC;animation:seal .45s ease-out}
+@keyframes seal{from{transform:scale(2.2) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-12deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.kc .seal{animation:none}}
+.khint{margin:10px 0 0;font-size:12px;color:var(--mut);text-align:center}
+#k-won{display:flex;flex-wrap:wrap;gap:12px 6px;margin:4px 0 14px}
+#k-won .sc{width:72px}
+</style>
 
 <style>
 .sback{border:0;background:transparent;color:var(--shu);font-weight:800;min-height:40px;padding:0;margin:-4px 0 4px}
@@ -606,8 +657,8 @@ const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 const today=()=>ds(new Date()),yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ds(d)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const fresh=()=>({name:'',unlocked:{h:['a'],k:['a']},items:{},streak:{last:'',n:0},script:'h',exam:{sc:'h',rows:['a','ka','sa','ta','na'],n:20,kj:[]},lessons:{},wk:{},ex:{},lastErr:[],hist:[],updatedAt:0});
-const norm=o=>{const f=fresh();const s=Object.assign(f,o||{});s.unlocked=Object.assign(fresh().unlocked,s.unlocked||{});s.exam=Object.assign(fresh().exam,s.exam||{});if(s.exam.sc!=='k')s.exam.sc='h';s.lessons=s.lessons||{};s.ex=s.ex||{};s.wk=s.wk||{};s.lastErr=s.lastErr||[];s.hist=s.hist||[];return s};
+const fresh=()=>({name:'',unlocked:{h:['a'],k:['a']},items:{},streak:{last:'',n:0},script:'h',exam:{sc:'h',rows:['a','ka','sa','ta','na'],n:20,kj:[]},lessons:{},wk:{},ks:{},stp:{},ex:{},lastErr:[],hist:[],updatedAt:0});
+const norm=o=>{const f=fresh();const s=Object.assign(f,o||{});s.unlocked=Object.assign(fresh().unlocked,s.unlocked||{});s.exam=Object.assign(fresh().exam,s.exam||{});if(s.exam.sc!=='k')s.exam.sc='h';s.lessons=s.lessons||{};s.ex=s.ex||{};s.wk=s.wk||{};s.ks=s.ks||{};s.stp=s.stp||{};s.lastErr=s.lastErr||[];s.hist=s.hist||[];return s};
 let S=fresh();
 let UID=null;
 
@@ -659,8 +710,8 @@ function plan(){const pool=scripts().flatMap(unl),now=Date.now();const seen=pool
 function streakN(){return S.streak.last===today()||S.streak.last===yday()?S.streak.n:0}
 const nm=()=>S.name?S.name+'さん':'';
 
-function show(v){const pv=document.querySelector('.view:not([hidden])');for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn'||v==='dlg';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
-  const tab=v==='dlg'?'lessons':v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0);if(pv&&pv.id!=='v-'+v)doors()}
+function show(v){const pv=document.querySelector('.view:not([hidden])');for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn'||v==='dlg'||v==='kar';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
+  const tab=v==='page'||v==='kar'?'vocab':v==='dlg'?'lessons':v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0);if(pv&&pv.id!=='v-'+v)doors()}
 const CUP=f=>'<svg width="15" height="14" viewBox="0 0 30 28" aria-hidden="true"><path d="M3 8H27C27 20 21 26 15 26C9 26 3 20 3 8Z" fill="'+(f?'#7FA05E':'none')+'" stroke="currentColor" stroke-width="2.6"/></svg>';
 const SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function renderTop(){const n=streakN();const f=n?((n-1)%7)+1:0;let c='';for(let i=0;i<7;i++)c+=CUP(i<f);$('streak').innerHTML=n?'<span class="cups" aria-label="Série de '+n+' jours">'+c+'</span><b>'+n+'</b>':'';
@@ -861,10 +912,66 @@ function temo(T,k){if(T.emoji)return T.emoji;const t=((T.fr||'')+' '+(T.title||'
 function tcard(attr,em,title,sub,g,cls){return'<button class="tcard'+(cls?' '+cls:'')+'" '+attr+'><span class="em" aria-hidden="true">'+em+'</span><span class="tt"><b>'+title+'</b><span class="tf">'+sub+'</span></span>'+(g?'<span class="tn">'+g.seen+'/'+g.tot+' vus</span>'+pbar(g):'')+'</button>'}
 function renderVocab(){renderTop();let h='';
   if(!VD)h='<p style="margin:0;color:var(--mut)">'+(VERR?'Le vocabulaire n’a pas pu être chargé. Vérifie ta connexion, puis rouvre l’appli.':'Chargement du vocabulaire…')+'</p>';
-  else{const hd=hardItems();h+='<div class="tgrid">';if(hd.length)h+=tcard('data-hard="1"','🔥','Mes mots difficiles',hd.length+' mot'+(hd.length>1?'s':'')+' souvent ratés',null,'hard');
-    THEMES.forEach((T,k)=>{const g=gst(T.items);h+=tcard('data-t="'+T.id+'"',temo(T,k),esc(T.fr),esc(T.title),g)});h+='</div>'}
+  else{const all=themeWords(),ns=stCount(all),hd=hardItems();
+    h+='<button class="cta kmix" data-mix="1">🎴 Karuta · tous les thèmes</button><p class="ktot">'+ns+' tampon'+(ns>1?'s':'')+' sur '+all.length+' mots</p><div class="tgrid">';
+    if(hd.length)h+=tcard('data-hard="1"','🔥','Mes mots difficiles',hd.length+' mot'+(hd.length>1?'s':'')+' souvent ratés',null,'hard');
+    THEMES.forEach((T,k)=>{const n=stCount(T.items),N=T.items.length,f=N?Math.round(n/N*8):0;let bar='';for(let i=0;i<8;i++)bar+='<i'+(i<f?' class="on"':'')+'></i>';
+      h+='<button class="tcard" data-t="'+T.id+'"><span class="em" aria-hidden="true">'+temo(T,k)+'</span><span class="tt"><b>'+esc(T.fr)+'</b><span class="tf">'+esc(T.title)+'</span></span><span class="tn">'+n+'/'+N+' tampons</span><span class="sbar" aria-hidden="true">'+bar+'</span></button>'});h+='</div>'}
   $('vlist').innerHTML=h}
-$('vlist').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),hd=e.target.closest('[data-hard]');if(t){const T=THEMES.find(x=>x.id===t.dataset.t);openSet(T,'vocab','Vocabulaire · '+T.title,T.title+' · '+T.fr)}else if(hd)openSet({id:'hard',title:'Mots difficiles',items:hardItems()},'vocab','Mots difficiles','Mes mots difficiles')});
+$('vlist').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),hd=e.target.closest('[data-hard]'),mx=e.target.closest('[data-mix]');if(mx)startKar({id:'mix',title:'Tous les thèmes',items:themeWords()},'vocab');else if(t)openPage(THEMES.find(x=>x.id===t.dataset.t));else if(hd)openSet({id:'hard',title:'Mots difficiles',items:hardItems()},'vocab','Mots difficiles','Mes mots difficiles')});
+// ---- Carnet de tampons + karuta ----
+const stamped=jp=>!!(S.stp&&S.stp[jp]);
+const kst=jp=>(S.ks&&S.ks[jp])||0;
+function stCount(items){let n=0;for(const i of items)if(stamped(i.jp))n++;return n}
+function themeWords(){const m=new Map();for(const T of THEMES)for(const it of T.items)if(!m.has(it.jp))m.set(it.jp,it);return[...m.values()]}
+const kjp=j=>String(j).split('／')[0];
+let PG=null,KS=null,kT=0;
+function openPage(T){if(!T)return;PG=T;renderPage();show('page')}
+function renderPage(){const T=PG,n=stCount(T.items);$('p-title').textContent=T.fr;$('p-sub').textContent=T.title+' · '+n+'/'+T.items.length+' tampons';
+  const g=$('p-grid');g.innerHTML='';for(const it of T.items)g.appendChild(stampCell(it,stamped(it.jp)))}
+function stampCell(it,on){const b=document.createElement('button');b.type='button';b.className='sc'+(on?' on':'');b.dataset.jp=it.jp;b.setAttribute('aria-label',it.r+(on?', tampon obtenu':''));
+  const m=document.createElement('span');m.className='sm';const e=wemo(it);const x=document.createElement('span');if(e)x.textContent=e;else{m.classList.add('tx');x.textContent=kjp(it.jp).slice(0,3)}m.appendChild(x);
+  const j=document.createElement('span');j.className='sj';j.textContent=kjp(it.jp);b.append(m,j);
+  if(!on){const d=document.createElement('span');d.className='pd';d.setAttribute('aria-hidden','true');const k=kst(it.jp);for(let i=0;i<3;i++){const c=document.createElement('i');if(i<k)c.className='on';d.appendChild(c)}b.appendChild(d)}
+  return b}
+$('p-grid').addEventListener('click',e=>{const b=e.target.closest('[data-jp]');if(b)speak(sp(b.dataset.jp))});
+$('k-won').addEventListener('click',e=>{const b=e.target.closest('[data-jp]');if(b)speak(sp(b.dataset.jp))});
+$('p-back').addEventListener('click',()=>{renderVocab();show('vocab')});
+$('p-go').addEventListener('click',()=>startKar(PG,'page'));
+$('p-list').addEventListener('click',()=>openSet(PG,'vocab','Vocabulaire · '+PG.title,PG.title+' · '+PG.fr));
+function kface(k,ms){clearTimeout(kT);const im=$('k-av');im.src=A[k];react(im,k);if(ms)kT=setTimeout(()=>{im.src=A.neutre},ms)}
+function startKar(G,back){const its=G.items.filter(i=>i&&i.jp);if(its.length<2)return;
+  const un=shuffle(its.filter(i=>!stamped(i.jp))).sort((a,b)=>kst(b.jp)-kst(a.jp)),st=shuffle(its.filter(i=>stamped(i.jp)));
+  const T=shuffle(un.slice(0,8).concat(st).concat(un.slice(8)).slice(0,10));
+  KS={G,back,T,i:0,ok:0,won:[],busy:false};$('k-end').hidden=true;$('k-play').hidden=false;$('k-pk').textContent='Écoute et touche la bonne carte.';kface('neutre');show('kar');kRound()}
+function kSay(){const t=KS&&KS.T[KS.i];if(!t)return;if(TTS)speak(sp(t.jp));else $('k-pk').textContent='Le son n’est pas disponible : '+kjp(t.jp)}
+function kRound(){const t=KS.T[KS.i],N=KS.T.length;$('k-bar').style.width=Math.round(100*KS.i/N)+'%';$('k-cnt').textContent=(KS.i+1)+'/'+N;KS.busy=false;
+  let pool=KS.G.items.filter(x=>x.jp!==t.jp&&x.fr!==t.fr);if(pool.length<5){const more=themeWords().filter(x=>x.jp!==t.jp&&x.fr!==t.fr&&!pool.includes(x));pool=pool.concat(shuffle(more))}
+  const seen=new Set([t.jp]),pk=[];for(const x of shuffle(pool.slice())){if(pk.length>=5)break;if(seen.has(x.jp))continue;seen.add(x.jp);pk.push(x)}
+  const cards=shuffle([t,...pk]),g=$('k-grid');g.innerHTML='';
+  for(const c of cards){const b=document.createElement('button');b.type='button';b.className='kc';b.dataset.jp=c.jp;const e=wemo(c);
+    if(e){const s=document.createElement('span');s.className='ke';s.textContent=e;s.setAttribute('aria-hidden','true');b.appendChild(s)}else b.classList.add('noe');
+    const j=document.createElement('span');j.className='kj';j.textContent=kjp(c.jp);const r=document.createElement('span');r.className='kr';r.textContent=c.r;r.hidden=true;b.append(j,r);
+    b.addEventListener('click',()=>kPick(c,b,t));g.appendChild(b)}
+  kface('reflechit');setTimeout(kSay,300)}
+function kPick(c,b,t){if(KS.busy)return;KS.busy=true;const ok=c.jp===t.jp,cs=[...$('k-grid').children];S.ks=S.ks||{};S.stp=S.stp||{};
+  S.wk[t.jp]=(S.wk[t.jp]||[]).concat(ok?1:0).slice(-5);
+  for(const e of cs){e.disabled=true;e.querySelector('.kr').hidden=false}
+  if(ok){KS.ok++;b.classList.add('ok');sfx('ok');hap(15);kface('bravo',1100);let won=false;
+    if(!S.stp[t.jp]){S.ks[t.jp]=kst(t.jp)+1;if(S.ks[t.jp]>=3){S.stp[t.jp]=today();delete S.ks[t.jp];KS.won.push(t);won=true;const sl=document.createElement('span');sl.className='seal';sl.textContent='合格';sl.setAttribute('aria-hidden','true');b.appendChild(sl);$('k-pk').textContent='Nouveau tampon : '+kjp(t.jp)+' !'}}
+    save();setTimeout(kNext,won?1600:1000)}
+  else{b.classList.add('ko');sfx('ko');hap([30,40,30]);kface('oups',1600);if(!S.stp[t.jp])S.ks[t.jp]=0;const gd=cs.find(e=>e.dataset.jp===t.jp);if(gd)gd.classList.add('ok');$('k-pk').textContent='C’était '+kjp(t.jp)+' ('+t.fr+').';setTimeout(()=>speak(sp(t.jp)),350);save();setTimeout(kNext,2400)}}
+function kNext(){if(!KS||$('v-kar').hidden)return;KS.i++;$('k-pk').textContent='Écoute et touche la bonne carte.';if(KS.i>=KS.T.length)kEnd();else kRound()}
+function kEnd(){const N=KS.T.length;$('k-bar').style.width='100%';$('k-cnt').textContent='';$('k-play').hidden=true;bumpStreak();save();renderTop();sfx('end');
+  kface(KS.ok===N?'fiere':'bravo');$('k-pk').textContent=KS.ok===N?'すばらしい！':'おつかれさまでした！';
+  $('k-et').textContent=KS.ok===N?'Parfait ! 🎉':'Bien joué !';$('k-es').textContent=KS.ok+'/'+N+' cartes trouvées. '+(KS.won.length?KS.won.length+' nouveau'+(KS.won.length>1?'x':'')+' tampon'+(KS.won.length>1?'s':'')+' dans ton carnet :':'Pas de nouveau tampon cette fois : il faut 3 bonnes réponses d’affilée pour un mot.');
+  const w=$('k-won');w.innerHTML='';for(const it of KS.won){const c=stampCell(it,true);w.appendChild(c)}
+  $('k-again').textContent=KS.G.id==='mix'?'Rejouer':'Rejouer cette page';$('k-end').hidden=false}
+function kQuit(){const k=KS;KS=null;if(k&&k.back==='page'&&PG){renderPage();show('page')}else{renderVocab();show('vocab')}}
+$('k-ear').addEventListener('click',kSay);
+$('k-x').addEventListener('click',kQuit);
+$('k-back').addEventListener('click',kQuit);
+$('k-again').addEventListener('click',()=>{const k=KS;if(!k)return;startKar(k.G.id==='mix'?{id:'mix',title:k.G.title,items:themeWords()}:k.G,k.back)});
 let CUR=null,SF='all';
 function openSet(G,back,label,title){CUR={G,back,label,title};BACK=back;SF='all';renderSet();show('set')}
 const WEM={chien:'🐕',chat:'🐈',montagne:'🗻',rivière:'🏞️',mer:'🌊',pain:'🍞',riz:'🍚',eau:'💧',thé:'🍵',café:'☕',lait:'🥛',bière:'🍺',vin:'🍷',saké:'🍶',jus:'🧃',poisson:'🐟',viande:'🥩',poulet:'🍗',porc:'🥓',bœuf:'🥩',œuf:'🥚',pomme:'🍎',banane:'🍌',orange:'🍊',fraise:'🍓',raisin:'🍇',légume:'🥦',fruit:'🍇',sushi:'🍣',ramen:'🍜',nouilles:'🍜',udon:'🍜',soba:'🍜',gâteau:'🍰',chocolat:'🍫',sandwich:'🥪',curry:'🍛',tempura:'🍤',onigiri:'🍙',tofu:'🧈',sel:'🧂',bonbon:'🍬',glace:'🍦',pizza:'🍕',hamburger:'🍔',salade:'🥗',soupe:'🍲',bento:'🍱',fromage:'🧀',carotte:'🥕',tomate:'🍅',déjeuner:'🍱',dîner:'🍽️',repas:'🍽️',livre:'📕',école:'🏫',maison:'🏠',train:'🚃',voiture:'🚗',vélo:'🚲',avion:'✈️',bus:'🚌',métro:'🚇',taxi:'🚕',musique:'🎵',film:'🎬',cinéma:'🎬',football:'⚽',tennis:'🎾',natation:'🏊',jeu:'🎮',téléphone:'📱',ordinateur:'💻',photo:'📷',père:'👨',mère:'👩',papa:'👨',maman:'👩',frère:'👦',sœur:'👧',enfant:'🧒',bébé:'👶',ami:'🧑‍🤝‍🧑',amie:'🧑‍🤝‍🧑',professeur:'🧑‍🏫',étudiant:'🎓',médecin:'🧑‍⚕️',fleur:'🌸',arbre:'🌳',soleil:'☀️',pluie:'🌧️',neige:'❄️',lune:'🌙',nuit:'🌙',matin:'🌅',argent:'💴',yen:'💴',magasin:'🏪',gare:'🚉',hôpital:'🏥',banque:'🏦',parc:'🌳',restaurant:'🍽️',chaussures:'👟',chaussure:'👟',chapeau:'👒',sac:'👜',montre:'⌚',parapluie:'☂️',crayon:'✏️',stylo:'🖊️',cadeau:'🎁',lettre:'✉️',lit:'🛏️',porte:'🚪',fenêtre:'🪟',clé:'🔑',journal:'📰',dormir:'😴',manger:'🍽️',boire:'🥤',lire:'📖',écrire:'✍️',nager:'🏊',chanter:'🎤',danser:'💃',cuisiner:'🍳',courir:'🏃',bonjour:'👋',merci:'🙏',rouge:'🔴',bleu:'🔵',vert:'🟢',jaune:'🟡',noir:'⚫',blanc:'⚪',chaud:'🔥',froid:'🥶',japon:'🗾',france:'🇫🇷'};
