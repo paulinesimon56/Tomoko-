@@ -107,11 +107,40 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
     <h2 id="s-title"></h2>
     <p class="ssub" id="s-sub"></p>
     <button class="cta" id="s-go">Commencer · 10 mots</button>
+    <button class="cta dgo" id="s-dlg" hidden>💬 Parler avec Tomoko</button>
     <div class="seg sf" id="s-f"><button data-f="all">Tous</button><button data-f="weak">À revoir</button><button data-f="new">Nouveaux</button></div>
     <ul class="wl" id="s-list"></ul>
   </div>
 </section>
 
+<section id="v-dlg" class="view" hidden>
+  <div class="qtop"><button class="x" id="d-x" aria-label="Quitter">×</button><div class="bar"><i id="d-bar"></i></div><span class="cnt" id="d-cnt"></span></div>
+  <div class="peek"><img class="tomo" id="d-av" src="avatar/chibi/neutre.webp" alt=""><p class="pk" id="d-pk">Touche ce que je dis pour voir la traduction.</p></div>
+  <div class="desk">
+    <div class="dlog" id="d-log" aria-live="polite"></div>
+    <div class="opts" id="d-opts"></div>
+    <button class="cta" id="d-next" hidden>Continuer</button>
+    <div id="d-end" hidden><h2 id="d-et"></h2><p class="ssub" id="d-es"></p><button class="cta" id="d-again">Recommencer</button><button class="sback" id="d-back" style="margin-top:8px">‹ Retour à la leçon</button></div>
+  </div>
+</section>
+
+<style>
+.dlog{display:flex;flex-direction:column;gap:10px;padding:2px 0 10px}
+.db{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.35;text-align:left;border:0;font:inherit;color:var(--ink);animation:dbin .25s ease-out}
+@keyframes dbin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.db{animation:none}}
+.db.t{align-self:flex-start;background:#E2D4B8;border-bottom-left-radius:6px}
+.db.u{align-self:flex-end;background:#3A2A1E;color:#EADFC8;border-bottom-right-radius:6px}
+.db.c{align-self:flex-start;background:#F0D6CB;color:#7A2A18;font-size:14px;border-bottom-left-radius:6px}
+.db .j{display:block;font-size:19px;font-weight:700}.db .r{display:block;font-size:13px;opacity:.75}
+.db .f{display:block;font-size:13px;margin-top:4px;font-style:italic}
+.db.c b{display:block}
+#d-opts .opt{display:block;width:100%;text-align:left;padding:10px 14px}
+#d-opts .opt .j{display:block;font-size:17px;font-weight:700}#d-opts .opt .r{display:block;font-size:13px;opacity:.75}#d-opts .opt .f{display:block;font-size:13px;font-style:italic;margin-top:2px}
+#d-opts .opt:disabled{opacity:1}
+#d-next{margin-top:10px}
+.dgo{margin-top:10px;background:#3A2A1E;color:#EADFC8;box-shadow:none}
+</style>
 <style>
 .qtop{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
 .x{border:0;background:transparent;font-size:30px;line-height:1;width:44px;height:44px;color:var(--mut);flex:none}
@@ -630,8 +659,8 @@ function plan(){const pool=scripts().flatMap(unl),now=Date.now();const seen=pool
 function streakN(){return S.streak.last===today()||S.streak.last===yday()?S.streak.n:0}
 const nm=()=>S.name?S.name+'さん':'';
 
-function show(v){const pv=document.querySelector('.view:not([hidden])');for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
-  const tab=v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0);if(pv&&pv.id!=='v-'+v)doors()}
+function show(v){const pv=document.querySelector('.view:not([hidden])');for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;const focus=v==='quiz'||v==='learn'||v==='dlg';$('nav').hidden=focus||v==='home';$('top').hidden=focus;
+  const tab=v==='dlg'?'lessons':v==='end'?(M==='exam'?'exam':M==='les'&&BACK==='vocab'?'vocab':'lessons'):v==='set'?(BACK==='vocab'?'vocab':'lessons'):v;for(const b of $('nav').children){if(b.dataset.v===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0);if(pv&&pv.id!=='v-'+v)doors()}
 const CUP=f=>'<svg width="15" height="14" viewBox="0 0 30 28" aria-hidden="true"><path d="M3 8H27C27 20 21 26 15 26C9 26 3 20 3 8Z" fill="'+(f?'#7FA05E':'none')+'" stroke="currentColor" stroke-width="2.6"/></svg>';
 const SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function renderTop(){const n=streakN();const f=n?((n-1)%7)+1:0;let c='';for(let i=0;i<7;i++)c+=CUP(i<f);$('streak').innerHTML=n?'<span class="cups" aria-label="Série de '+n+' jours">'+c+'</span><b>'+n+'</b>':'';
@@ -792,7 +821,8 @@ const sp=j=>j.split('／')[0].replace(/[〜～（）()、]/g,' ').replace(/\s+/g
 const mk=(it,src)=>({id:src+':'+it.jp,jp:it.jp,r:it.r,fr:it.fr,kind:'mot'});
 const wr=jp=>{const a=S.wk[jp];return a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 function gst(items){let seen=0,mast=0;for(const i of items){const a=S.wk[i.jp];if(a&&a.length){seen++;if(a.length>=2&&wr(i.jp)>=.8)mast++}}return{seen,mast,tot:items.length}}
-function applyContent(rows){const m={};for(const r of rows)m[r.id]=r.data;const d=m.vocab,l1=m.lesson1||[];if(!d)throw 0;VD=d;LESSONS.length=0;THEMES=[];ALLW={};
+let DLG={};
+function applyContent(rows){const m={};for(const r of rows)m[r.id]=r.data;DLG=m.dialogues&&typeof m.dialogues==='object'?m.dialogues:{};const d=m.vocab,l1=m.lesson1||[];if(!d)throw 0;VD=d;LESSONS.length=0;THEMES=[];ALLW={};
   const L1={id:'l1',n:1,title:'こんにちは',fr:'Les salutations',items:l1.map(i=>Object.assign({kind:'exp'},i))};const have=new Set(L1.items.map(i=>i.jp));
   for(const it of d.lessons[0].items)if(!have.has(it.jp))L1.items.push(mk(it,'l1'));LESSONS.push(L1);
   for(const L of d.lessons.slice(1))LESSONS.push({id:'l'+L.n,n:L.n,title:L.jp,fr:L.fr,items:L.items.map(i=>mk(i,'l'+L.n))});
@@ -841,6 +871,7 @@ const WEM={chien:'🐕',chat:'🐈',montagne:'🗻',rivière:'🏞️',mer:'🌊
 function wemo(it){if(it.e)return it.e;const w=(it.fr||'').toLowerCase().replace(/^(le|la|les|l’|l'|un|une|des|du)\s*/,'').split(/[^a-zàâäéèêëîïôöùûüçœæ]+/);for(const x of w){if(!x)continue;if(WEM[x])return WEM[x];const y=x.replace(/[sx]$/,'');if(WEM[y])return WEM[y]}return''}
 function renderSet(){renderTop();const{G,title}=CUR;const g=gst(G.items);$('s-title').textContent=title;
   $('s-sub').textContent=(G.fr&&G.id!=='hard'?G.fr+' · ':'')+g.tot+' mots · '+g.seen+' vus'+(g.mast?' · '+g.mast+' maîtrisés':'');
+  $('s-dlg').hidden=!(G.id==='l'+G.n&&DLG[G.n]&&DLG[G.n].turns&&DLG[G.n].turns.length);
   $('s-back').textContent=CUR.back==='vocab'?'‹ Tous les thèmes':'‹ Toutes les leçons';
   for(const b of $('s-f').children)b.setAttribute('aria-pressed',b.dataset.f===SF);
   const its=G.items.filter(i=>{const v=wr(i.jp);return SF==='all'||(SF==='new'?v==null:v!=null&&v<.8)});
@@ -854,6 +885,38 @@ $('s-list').addEventListener('click',e=>{const b=e.target.closest('[data-jp]');i
 $('s-f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;SF=b.dataset.f;renderSet()});
 $('s-go').addEventListener('click',()=>startSet(CUR.G,CUR.back,CUR.label));
 $('s-back').addEventListener('click',()=>{if(CUR.back==='vocab'){renderVocab();show('vocab')}else{renderLessons();show('lessons')}});
+
+let DS=null,dT=0;
+function dface(k,ms){clearTimeout(dT);const im=$('d-av');im.src=A[k];react(im,k);if(ms)dT=setTimeout(()=>{im.src=A.neutre},ms)}
+function dBubble(cls,o,title){const d=document.createElement(cls==='t'?'button':'div');d.className='db '+cls;if(cls==='t')d.type='button';
+  if(title){const b=document.createElement('b');b.textContent=title;d.appendChild(b)}
+  const j=document.createElement('span');j.className='j';j.textContent=o.jp;const r=document.createElement('span');r.className='r';r.textContent=o.r;d.append(j,r);
+  const f=document.createElement('span');f.className='f';f.textContent=o.fr;f.hidden=cls==='t';d.appendChild(f);
+  if(cls==='t')d.addEventListener('click',()=>{f.hidden=!f.hidden;speak(sp(o.jp))});
+  $('d-log').appendChild(d);d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return d}
+function dNote(txt,o){const d=document.createElement('div');d.className='db c';const b=document.createElement('b');b.textContent='Presque !';d.appendChild(b);const p=document.createElement('span');p.textContent=txt;d.appendChild(p);$('d-log').appendChild(d);d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
+function startDlg(n){const D=DLG[n];if(!D||!D.turns||!D.turns.length)return;DS={n,D,i:0,err:0,tot:0,busy:false};$('d-log').innerHTML='';$('d-opts').innerHTML='';$('d-next').hidden=true;$('d-end').hidden=true;$('d-pk').textContent=D.scene||'Touche ce que je dis pour voir la traduction.';dface('neutre');show('dlg');dTurn()}
+function dProg(){const N=DS.D.turns.length;$('d-bar').style.width=Math.round(100*DS.i/N)+'%';$('d-cnt').textContent=Math.min(DS.i+1,N)+'/'+N}
+function dTurn(){const t=DS.D.turns[DS.i];dProg();$('d-opts').innerHTML='';$('d-next').hidden=true;DS.busy=false;
+  if(t.say){dBubble('t',t.say);if(S.sound!==false)speak(sp(t.say.jp))}
+  if(!t.opts||!t.opts.length){dEnd();return}
+  const o=t.opts.map((x,k)=>({x,k}));for(let k=o.length-1;k>0;k--){const m=Math.floor(Math.random()*(k+1));[o[k],o[m]]=[o[m],o[k]]}
+  for(const {x} of o){const b=document.createElement('button');b.className='opt';b.type='button';const j=document.createElement('span');j.className='j';j.textContent=x.jp;const r=document.createElement('span');r.className='r';r.textContent=x.r;b.append(j,r);b.addEventListener('click',()=>dPick(x,b,t));$('d-opts').appendChild(b)}
+  const last=$('d-log').lastElementChild;if(last)last.scrollIntoView({block:'nearest'})}
+function dPick(x,b,t){if(DS.busy)return;DS.busy=true;DS.tot++;const btns=[...$('d-opts').children];
+  const good=t.opts.find(o=>o.ok);
+  if(x.ok){b.classList.add('ok');for(const e of btns)e.disabled=true;sfx('ok');dface('bravo',1200);dBubble('u',x);speak(sp(x.jp));setTimeout(()=>{$('d-opts').innerHTML='';DS.i++;dTurn()},1100)}
+  else{DS.err++;b.classList.add('ko');sfx('ko');dface('oups',1500);
+    for(const e of btns){e.disabled=true;if(e.querySelector('.j').textContent===good.jp)e.classList.add('ok')}
+    dNote(x.tip||'On dit plutôt :');dBubble('u',good);const fr=document.querySelector('#d-log .db.u:last-child .f');if(fr)fr.hidden=false;speak(sp(good.jp));
+    $('d-next').hidden=false;$('d-next').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});$('d-next').focus({preventScroll:true})}}
+$('d-next').addEventListener('click',()=>{if(!DS)return;DS.i++;dTurn()});
+function dEnd(){$('d-bar').style.width='100%';$('d-cnt').textContent='';$('d-opts').innerHTML='';const good=DS.tot-DS.err;
+  setTimeout(()=>{dface(DS.err===0?'fiere':'bravo');sfx('end');$('d-et').textContent=DS.err===0?'Parfait ! 🎉':'Bien joué !';$('d-es').textContent=good+' bonne'+(good>1?'s':'')+' réponse'+(good>1?'s':'')+' sur '+DS.tot+(DS.err?'. Refais le dialogue pour gagner en aisance.':' du premier coup.');$('d-end').hidden=false;$('d-end').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})},700)}
+$('d-again').addEventListener('click',()=>DS&&startDlg(DS.n));
+function dQuit(){clearTimeout(dT);try{speechSynthesis.cancel()}catch(e){}renderSet();show('set')}
+$('d-back').addEventListener('click',dQuit);$('d-x').addEventListener('click',dQuit);
+$('s-dlg').addEventListener('click',()=>{if(CUR&&CUR.G&&CUR.G.n)startDlg(CUR.G.n)});
 function startLesson(id){const L=LESSONS.find(l=>l.id===id);if(!L||lunlock(L))return;openSet(L,'lessons','Leçon '+L.n,'Leçon '+L.n+' · '+L.title)}
 function startSet(G,back,label){M='les';$('combo').hidden=true;BACK=back;face('reflechit');const its=pick10(G.items);ses={L:G,label,items:its.map(i=>i.id),clr:new Set(),wrong:new Set(),first:new Set(),asked:0,err:0};Q=its.map(it=>({it,t:pickType(it)}));$('q-prev').textContent='';step()}
 let LOP=[];
