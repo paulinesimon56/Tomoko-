@@ -129,6 +129,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
 .kc .kj{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-align:center}
 .kc.noe .kj{font-size:22px}
 .kc .kr{font-size:12px;opacity:.75}
+.kc .kf{font-size:13px;line-height:1.2;text-align:center;color:#6B5843;overflow-wrap:anywhere}
 .kc.ok{border-color:var(--ok);background:#DCE5CE}.kc.ko{border-color:#B4452D;background:#F0D6CB}
 .kc:disabled{opacity:1}
 .kc .seal{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:3px double #B4452D;color:#B4452D;display:grid;place-items:center;font-size:13px;font-weight:700;transform:rotate(-12deg);background:#FBF6EC;animation:seal .45s ease-out}
@@ -951,7 +952,7 @@ function kRound(){const t=KS.T[KS.i],N=KS.T.length;$('k-bar').style.width=Math.r
   const cards=shuffle([t,...pk]),g=$('k-grid');g.innerHTML='';
   for(const c of cards){const b=document.createElement('button');b.type='button';b.className='kc';b.dataset.jp=c.jp;const e=wemo(c);
     if(e){const s=document.createElement('span');s.className='ke';s.textContent=e;s.setAttribute('aria-hidden','true');b.appendChild(s)}else b.classList.add('noe');
-    const j=document.createElement('span');j.className='kj';j.textContent=kjp(c.jp);const r=document.createElement('span');r.className='kr';r.textContent=c.r;r.hidden=true;b.append(j,r);
+    const j=document.createElement('span');j.className='kj';j.textContent=kjp(c.jp);const r=document.createElement('span');r.className='kr';r.textContent=c.r;r.hidden=true;const f=document.createElement('span');f.className='kf';f.textContent=c.fr;b.append(j,f,r);
     b.addEventListener('click',()=>kPick(c,b,t));g.appendChild(b)}
   kface('reflechit');setTimeout(kSay,300)}
 function kPick(c,b,t){if(KS.busy)return;KS.busy=true;const ok=c.jp===t.jp,cs=[...$('k-grid').children];S.ks=S.ks||{};S.stp=S.stp||{};
