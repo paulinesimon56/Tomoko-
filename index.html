@@ -79,6 +79,13 @@ h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}h3{font-size:1
       <label class="field" id="f-code" hidden><span>Code d’accès</span><input id="code" autocapitalize="characters" autocomplete="off"></label>
       <p class="err" id="nm-err" role="alert"></p>
       <button class="cta" type="submit" id="a-go">Se connecter</button>
+      <button class="lnk" type="button" id="a-fgt">Mot de passe oublié ?</button>
+    </form>
+    <form id="npf" novalidate hidden>
+      <h2 class="nph">Nouveau mot de passe</h2>
+      <label class="field"><span>Choisis un nouveau mot de passe</span><input id="npw" type="password" autocomplete="new-password" minlength="6"></label>
+      <p class="err" id="np-err" role="alert"></p>
+      <button class="cta" type="submit" id="np-go">Enregistrer</button>
     </form>
   </div>
 </section>
@@ -638,6 +645,9 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-mode=day] .tabs button[aria-current=page]{background:#F6EEDD;color:#3A2A1E}
 :root[data-mode=day] .cups{color:#6E5A42}:root[data-mode=day] .streak b{color:#B4452D}
 :root[data-mode=day] .tea .bowl{fill:#F6EEDD}
+.lnk{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--shu);font-weight:700;font-size:14px;min-height:44px;padding:0 12px;border-radius:999px}
+.nph{margin:0 0 12px;font-size:20px}
+#nm-err.okm,#np-err.okm{color:var(--ok)}
 </style>
 <script>
 {
@@ -1056,7 +1066,7 @@ function finishLesson(){const acc=ses.asked?Math.round((ses.asked-ses.err)/ses.a
   $('e-l').hidden=true;$('e-g').hidden=true;$('e-cw').hidden=true;
   $('e-again').hidden=false;$('e-again').textContent='Encore 10 mots';$('e-ok').textContent='Voir la liste des mots';$('e-say').textContent=(perfect?'よくできました、':'おつかれさまでした、')+nm()+'！';show('end')}
 let AMODE='in';
-function setMode(m){AMODE=m;for(const b of $('aseg').children)b.setAttribute('aria-pressed',b.dataset.a===m);$('f-nm').hidden=m!=='up';$('f-code').hidden=m!=='up';$('a-go').textContent=m==='up'?'Créer mon compte':'Se connecter';$('pw').autocomplete=m==='up'?'new-password':'current-password';$('nm-err').textContent=''}
+function setMode(m){AMODE=m;for(const b of $('aseg').children)b.setAttribute('aria-pressed',b.dataset.a===m);$('f-nm').hidden=m!=='up';$('f-code').hidden=m!=='up';$('a-go').textContent=m==='up'?'Créer mon compte':'Se connecter';$('pw').autocomplete=m==='up'?'new-password':'current-password';$('a-fgt').hidden=m==='up';$('nm-err').textContent='';$('nm-err').classList.remove('okm')}
 $('aseg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)setMode(b.dataset.a)});
 const ERRS={'Invalid login credentials':'Email ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet email. Connecte-toi.','Email not confirmed':'Confirme d’abord ton email (regarde ta boîte de réception).'};
 $('onb').addEventListener('submit',async e=>{e.preventDefault();const err=$('nm-err'),em=$('em').value.trim(),pw=$('pw').value,nmv=$('nm').value.trim(),code=$('code').value.trim();
@@ -1087,15 +1097,44 @@ async function restore(){
     await new Promise(z=>setTimeout(z,1500*(i+1)))}
   return null}
 let RB=false;
-async function boot(){if(RB||UID)return;RB=true;booting(true);
+async function boot(){if(RB||UID||REC)return;RB=true;booting(true);
   const se=await restore();RB=false;
   if(se&&se!=='dead'){booting(false);await onSignedIn(se.user);return}
   booting(false);renderTop();show('home');
   if(!se){$('nm-err').textContent='Pas de connexion pour l’instant. Je réessaie dès que le réseau revient.'}}
 (async()=>{if(!sb){renderTop();show('home');$('nm-err').textContent='Connexion impossible pour l’instant. Vérifie ta connexion internet, puis rouvre l’appli.';return}
+  if(await recovery())return;
   await boot()})();
+window.addEventListener('hashchange',()=>{if(sb&&/type=recovery|error_code=/.test(location.hash)){UID=null;recovery()}});
 window.addEventListener('online',()=>{if(!UID&&sb&&localStorage.getItem(RT))boot()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!UID&&sb&&localStorage.getItem(RT))boot()});
+let REC=false;
+$('a-fgt').addEventListener('click',async()=>{const err=$('nm-err'),em=$('em').value.trim();err.classList.remove('okm');
+  if(!sb){err.textContent='Connexion impossible pour l’instant. Vérifie ta connexion internet.';return}
+  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Écris ton adresse email au-dessus, puis touche « Mot de passe oublié ? ».';$('em').focus();return}
+  const b=$('a-fgt');b.disabled=true;err.textContent='';
+  try{const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+    if(error&&(error.status===429||/rate|seconds/i.test(error.message))){err.textContent='Trop de demandes. Réessaie dans quelques minutes.';return}
+    err.classList.add('okm');err.textContent='Si un compte existe pour cet email, un lien vient d’être envoyé. Regarde ta boîte (et les spams).'}
+  catch(e){err.textContent='Envoi impossible pour l’instant. Réessaie plus tard.'}finally{b.disabled=false}});
+function recMode(on){REC=on;$('npf').hidden=!on;$('onb').hidden=on;$('aseg').hidden=on;$('say').textContent=on?'Choisis un nouveau mot de passe, et on reprend !':'はじめまして\u00a0! Connecte-toi pour réviser avec moi.'}
+async function recovery(){const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+  const clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+  if(h.get('error_code')||h.get('error')||q.get('error_code')){clean();renderTop();show('home');$('nm-err').textContent='Ce lien a expiré ou a déjà servi. Redemande un lien avec « Mot de passe oublié ? ».';return true}
+  let ok=false;
+  try{if(h.get('type')==='recovery'&&h.get('access_token')&&h.get('refresh_token')){const{error}=await sb.auth.setSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token')});ok=!error}
+    else if(q.get('code')){const{error}=await sb.auth.exchangeCodeForSession(q.get('code'));ok=!error}
+    else return false}catch(e){}
+  clean();renderTop();show('home');
+  if(!ok){$('nm-err').textContent='Ce lien ne marche plus. Redemande un lien avec « Mot de passe oublié ? ».';return true}
+  recMode(true);return true}
+$('npf').addEventListener('submit',async e=>{e.preventDefault();const err=$('np-err'),pw=$('npw').value;err.classList.remove('okm');
+  if(pw.length<6){err.textContent='Le mot de passe doit faire au moins 6 caractères.';return}
+  const b=$('np-go');b.disabled=true;err.textContent='';
+  try{const{data,error}=await sb.auth.updateUser({password:pw});
+    if(error){err.textContent=/different|same/i.test(error.message)?'Choisis un mot de passe différent de l’ancien.':'Échec : '+error.message;return}
+    const{data:sd}=await sb.auth.getSession();keepRT(sd&&sd.session);recMode(false);$('npw').value='';await onSignedIn(data.user)}
+  catch(e){err.textContent='Échec. Vérifie ta connexion et réessaie.'}finally{b.disabled=false}});
 function booting(on){$('aseg').hidden=on;$('onb').hidden=on;$('say').textContent=on?'Un instant, je te reconnecte…':'はじめまして\u00a0! Connecte-toi pour réviser avec moi.'}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
